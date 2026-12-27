@@ -58,7 +58,8 @@ jobs:
               <stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#12062b"/>
             </radialGradient></defs>
             <rect width="1920" height="1080" fill="url(#g)"/>
-            <path d="M960 250 L1130 545 L790 545 Z" fill="none" stroke="#e9d5ff" stroke-width="18" stroke-linejoin="round"/>
+            <circle cx="960" cy="420" r="130" fill="#c4b5fd"/>
+            <ellipse cx="960" cy="420" rx="240" ry="62" fill="none" stroke="#ffffff" stroke-width="16" transform="rotate(-18 960 420)"/>
             <text x="960" y="700" font-family="sans-serif" font-size="110" fill="#ffffff" text-anchor="middle">Triloth</text>
           </svg>
           EOF
@@ -93,6 +94,111 @@ jobs:
             selected: false
             packages: [timeshift, htop]
           EOF
+          echo "xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin python3-gi gir1.2-gtk-3.0 mate-polkit unattended-upgrades plymouth plymouth-themes librsvg2-bin locales-all" >> $P
+          mkdir -p $I/usr/share/icons/hicolor/scalable/apps $I/usr/local/bin $I/etc/xdg/autostart $I/etc/lightdm/lightdm-gtk-greeter.conf.d
+          cat > $I/usr/share/icons/hicolor/scalable/apps/triloth.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+            <circle cx="64" cy="64" r="34" fill="#a78bfa"/>
+            <ellipse cx="64" cy="64" rx="60" ry="16" fill="none" stroke="#ffffff" stroke-width="6" transform="rotate(-18 64 64)"/>
+          </svg>
+          EOF
+          cat > $D/xfce4-panel.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <channel name="xfce4-panel" version="1.0">
+            <property name="configver" type="int" value="2"/>
+            <property name="panels" type="array">
+              <value type="int" value="1"/>
+              <property name="panel-1" type="empty">
+                <property name="position" type="string" value="p=10;x=0;y=0"/>
+                <property name="position-locked" type="bool" value="true"/>
+                <property name="length" type="uint" value="100"/>
+                <property name="size" type="uint" value="48"/>
+                <property name="plugin-ids" type="array">
+                  <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/>
+                  <value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/>
+                  <value type="int" value="7"/>
+                </property>
+              </property>
+            </property>
+            <property name="plugins" type="empty">
+              <property name="plugin-1" type="string" value="separator">
+                <property name="expand" type="bool" value="true"/>
+                <property name="style" type="uint" value="0"/>
+              </property>
+              <property name="plugin-2" type="string" value="whiskermenu">
+                <property name="button-icon" type="string" value="triloth"/>
+              </property>
+              <property name="plugin-3" type="string" value="docklike"/>
+              <property name="plugin-4" type="string" value="separator">
+                <property name="expand" type="bool" value="true"/>
+                <property name="style" type="uint" value="0"/>
+              </property>
+              <property name="plugin-5" type="string" value="systray"/>
+              <property name="plugin-6" type="string" value="pulseaudio"/>
+              <property name="plugin-7" type="string" value="clock"/>
+            </property>
+          </channel>
+          EOF
+          cat > $I/usr/local/bin/triloth-welcome <<'EOF'
+          #!/usr/bin/python3
+          import os, subprocess, gi
+          gi.require_version("Gtk", "3.0")
+          from gi.repository import Gtk
+
+          def xf(channel, prop, kind, value):
+              subprocess.run(["xfconf-query", "-c", channel, "-p", prop, "-n", "-t", kind, "-s", value])
+
+          def combo(box, title, items):
+              box.pack_start(Gtk.Label(label=title, xalign=0), False, False, 0)
+              c = Gtk.ComboBoxText()
+              for i in items:
+                  c.append_text(i)
+              c.set_active(0)
+              box.pack_start(c, False, False, 0)
+              return c
+
+          win = Gtk.Window(title="Triloth Karşılama")
+          win.set_default_size(460, 360)
+          win.set_position(Gtk.WindowPosition.CENTER)
+          box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=24)
+          win.add(box)
+          box.pack_start(Gtk.Image.new_from_icon_name("triloth", Gtk.IconSize.DIALOG), False, False, 0)
+          layout = combo(box, "Masaüstü düzeni", ["Ortada (varsayılan)", "Dock", "Klasik (solda)"])
+          theme = combo(box, "Tema", ["Koyu", "Açık"])
+          update = combo(box, "Güncellemeler", ["Sorarak", "Otomatik"])
+          button = Gtk.Button(label="Başla")
+          box.pack_end(button, False, False, 0)
+
+          def apply(_):
+              l = layout.get_active()
+              xf("xfce4-panel", "/plugins/plugin-1/expand", "bool", "true" if l == 0 else "false")
+              xf("xfce4-panel", "/plugins/plugin-4/expand", "bool", "false" if l == 1 else "true")
+              xf("xfce4-panel", "/panels/panel-1/length", "uint", "1" if l == 1 else "100")
+              xf("xsettings", "/Net/ThemeName", "string", "Arc-Dark" if theme.get_active() == 0 else "Arc")
+              auto = "1" if update.get_active() == 1 else "0"
+              text = 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "%s";\n' % auto
+              r = subprocess.run(["pkexec", "sh", "-c", "printf '" + text + "' > /etc/apt/apt.conf.d/20auto-upgrades"])
+              if r.returncode != 0:
+                  return
+              open(os.path.expanduser("~/.config/triloth-welcome-done"), "w").close()
+              Gtk.main_quit()
+
+          button.connect("clicked", apply)
+          win.connect("destroy", Gtk.main_quit)
+          win.show_all()
+          Gtk.main()
+          EOF
+          cat > $I/etc/xdg/autostart/triloth-welcome.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Triloth Welcome
+          Exec=sh -c 'test -f "$HOME/.config/triloth-welcome-done" || /usr/local/bin/triloth-welcome'
+          EOF
+          cat > $I/etc/lightdm/lightdm-gtk-greeter.conf.d/90-triloth.conf <<'EOF'
+          [greeter]
+          background=/usr/share/backgrounds/triloth.svg
+          theme-name=Arc-Dark
+          EOF
           cat > config/hooks/normal/9000-triloth.hook.chroot <<'EOF'
           #!/bin/sh
           set -e
@@ -110,6 +216,14 @@ jobs:
           for f in /usr/share/applications/*install-debian*.desktop; do
             [ -f "$f" ] && sed -i '/^Name/s/Debian/Triloth/g' "$f"
           done
+          chmod +x /usr/local/bin/triloth-welcome
+          rsvg-convert -w 128 -h 128 /usr/share/icons/hicolor/scalable/apps/triloth.svg -o /usr/share/plymouth/themes/spinner/watermark.png
+          plymouth-set-default-theme spinner
+          update-initramfs -u
+          for f in /usr/share/applications/*install-debian*.desktop; do
+            [ -f "$f" ] && sed -i 's/^Icon=.*/Icon=triloth/' "$f"
+          done
+          gtk-update-icon-cache -f /usr/share/icons/hicolor
           EOF
           chmod +x config/hooks/normal/9000-triloth.hook.chroot
           lb build
