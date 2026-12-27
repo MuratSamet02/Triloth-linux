@@ -3,6 +3,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   derle:
     runs-on: ubuntu-latest
@@ -24,7 +27,7 @@ jobs:
             --debian-installer none \
             --archive-areas "main contrib non-free-firmware" \
             --iso-volume TRILOTH \
-            --bootappend-live "boot=live components quiet splash locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul username=triloth hostname=triloth"
+            --bootappend-live "boot=live components quiet splash locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul username=triloth hostname=triloth user-fullname=Triloth"
           mkdir -p config/package-lists
           P=config/package-lists/triloth.list.chroot
           echo "xorg xfce4 xfce4-goodies lightdm network-manager-gnome locales keyboard-configuration arc-theme papirus-icon-theme" > $P
@@ -46,6 +49,69 @@ jobs:
             </property>
           </channel>
           EOF
+          echo "calamares calamares-settings-debian librsvg2-common" >> $P
+          I=config/includes.chroot
+          mkdir -p $I/usr/share/backgrounds $I/etc/skel/.config/gtk-3.0 $I/etc/calamares/modules config/hooks/normal
+          cat > $I/usr/share/backgrounds/triloth.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+            <defs><radialGradient id="g" cx="50%" cy="45%" r="70%">
+              <stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#12062b"/>
+            </radialGradient></defs>
+            <rect width="1920" height="1080" fill="url(#g)"/>
+            <path d="M960 250 L1130 545 L790 545 Z" fill="none" stroke="#e9d5ff" stroke-width="18" stroke-linejoin="round"/>
+            <text x="960" y="700" font-family="sans-serif" font-size="110" fill="#ffffff" text-anchor="middle">Triloth</text>
+          </svg>
+          EOF
+          cat > $I/etc/skel/.config/gtk-3.0/gtk.css <<'EOF'
+          *:selected, selection { background-color: #7c3aed; color: #ffffff; }
+          switch:checked, progressbar progress, scale highlight { background-color: #7c3aed; background-image: none; border-color: #7c3aed; }
+          .xfce4-panel { background-color: #2a1650; }
+          EOF
+          cat > $I/etc/calamares/modules/netinstall.conf <<'EOF'
+          ---
+          groupsUrl: file:///etc/calamares/netinstall.yaml
+          required: false
+          label:
+            sidebar: "Programlar"
+            title: "Ek programlar"
+          EOF
+          cat > $I/etc/calamares/netinstall.yaml <<'EOF'
+          - name: "Video ve resim"
+            description: "Kdenlive, Inkscape, Blender"
+            selected: false
+            packages: [kdenlive, inkscape, blender]
+          - name: "Oyun"
+            description: "SuperTuxKart, Mahjong"
+            selected: false
+            packages: [supertuxkart, gnome-mahjongg]
+          - name: "Yazilim gelistirme"
+            description: "Node.js, Java"
+            selected: false
+            packages: [nodejs, npm, default-jdk]
+          - name: "Sistem araclari"
+            description: "Timeshift, htop"
+            selected: false
+            packages: [timeshift, htop]
+          EOF
+          cat > config/hooks/normal/9000-triloth.hook.chroot <<'EOF'
+          #!/bin/sh
+          set -e
+          for f in /usr/share/backgrounds/xfce/*.svg; do
+            cp /usr/share/backgrounds/triloth.svg "$f"
+          done
+          sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Triloth 1.0"/; s/^NAME=.*/NAME="Triloth"/' /usr/lib/os-release
+          S=/etc/calamares/settings.conf
+          sed -i '0,/^\( *\)- users *$/s//\1- netinstall\n\1- users/' $S
+          grep -q '^ *- packages *$' $S || sed -i 's/^\( *\)- umount *$/\1- packages\n\1- umount/' $S
+          if [ ! -f /etc/calamares/modules/packages.conf ]; then
+            printf -- '---\nbackend: apt\nupdate_db: true\n' > /etc/calamares/modules/packages.conf
+          fi
+          sed -i 's/Debian GNU\/Linux/Triloth/g; s/Debian/Triloth/g' /etc/calamares/branding/debian/branding.desc
+          for f in /usr/share/applications/*install-debian*.desktop; do
+            [ -f "$f" ] && sed -i '/^Name/s/Debian/Triloth/g' "$f"
+          done
+          EOF
+          chmod +x config/hooks/normal/9000-triloth.hook.chroot
           lb build
           cp ./*.iso "$GITHUB_WORKSPACE/triloth.iso"
 
@@ -55,13 +121,16 @@ jobs:
           qemu-system-x86_64 -m 4096 -smp 2 -accel kvm -accel tcg \
             -cdrom "$GITHUB_WORKSPACE/triloth.iso" -display none -vga std -monitor stdio
 
-      - uses: actions/upload-artifact@v6
-        with:
-          name: triloth-ekran
-          path: ekran.png
-
-      - uses: actions/upload-artifact@v6
-        with:
-          name: triloth-iso
-          path: triloth.iso
-          compression-level: 0
+      - name: Release olarak yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apt-get install -y gh
+          cd "$GITHUB_WORKSPACE"
+          if [ "$(stat -c %s triloth.iso)" -ge 2000000000 ]; then
+            split -b 1900M -d triloth.iso triloth.iso.part
+            rm triloth.iso
+          fi
+          gh release create "triloth-$GITHUB_RUN_NUMBER" triloth.iso* ekran.png \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Triloth $GITHUB_RUN_NUMBER"
