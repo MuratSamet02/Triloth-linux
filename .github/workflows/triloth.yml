@@ -162,10 +162,13 @@ jobs:
           win.set_position(Gtk.WindowPosition.CENTER)
           box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=24)
           win.add(box)
-          box.pack_start(Gtk.Image.new_from_icon_name("triloth", Gtk.IconSize.DIALOG), False, False, 0)
+          box.pack_start(Gtk.Image.new_from_file("/usr/share/triloth/maskot.svg"), False, False, 0)
           layout = combo(box, "Masaüstü düzeni", ["Ortada (varsayılan)", "Dock", "Klasik (solda)"])
           theme = combo(box, "Tema", ["Koyu", "Açık"])
           update = combo(box, "Güncellemeler", ["Sorarak", "Otomatik"])
+          more = Gtk.Button(label="Görünüm ayarları")
+          more.connect("clicked", lambda _: subprocess.Popen(["/usr/local/bin/triloth-gorunum"]))
+          box.pack_start(more, False, False, 0)
           button = Gtk.Button(label="Başla")
           box.pack_end(button, False, False, 0)
 
@@ -195,6 +198,182 @@ jobs:
           Exec=sh -c 'test -f "$HOME/.config/triloth-welcome-done" || /usr/local/bin/triloth-welcome'
           EOF
           cat > $I/etc/lightdm/lightdm-gtk-greeter.conf.d/90-triloth.conf <<'EOF'
+          [greeter]
+          background=/usr/share/backgrounds/triloth.svg
+          theme-name=Arc-Dark
+          EOF
+          echo "picom redshift conky-all xfce4-clipman orca speech-dispatcher magnus dmz-cursor-theme adwaita-icon-theme pulseaudio-utils x11-xserver-utils" >> $P
+          mkdir -p $I/usr/share/triloth $I/usr/share/applications
+          cat > $I/usr/local/bin/triloth-gorunum <<'EOF'
+          #!/usr/bin/python3
+          import json, os, subprocess, sys, gi
+          gi.require_version("Gtk", "3.0")
+          from gi.repository import Gtk
+
+          HOME = os.path.expanduser("~")
+          CONF = HOME + "/.config/triloth.json"
+          WALLS = "/usr/share/backgrounds/triloth-paket"
+          COLORS = {"Mor": ("#7c3aed", "42,22,80"), "Mavi": ("#2563eb", "16,32,70"),
+                    "Yeşil": ("#16a34a", "12,52,32"), "Kırmızı": ("#dc2626", "70,18,22"),
+                    "Turuncu": ("#ea580c", "68,32,10")}
+          ICONS = ["Papirus-Dark", "Papirus", "Adwaita"]
+          CURSORS = ["Adwaita", "DMZ-White", "DMZ-Black"]
+          CHECKS = [("saydam", "Saydam görev çubuğu"), ("animasyon", "Pencere animasyonları"),
+                    ("kose", "Yuvarlak köşeler"), ("gece", "Gece ışığı"),
+                    ("arac", "Masaüstü saati ve sistem bilgisi"), ("ses", "Açılış sesi")]
+          DEFAULTS = {"duvar": "", "renk": "Mor", "simge": "Papirus-Dark", "imlec": "Adwaita",
+                      "saydam": False, "animasyon": False, "kose": False, "gece": False,
+                      "arac": False, "ses": True}
+
+          def load():
+              try:
+                  with open(CONF) as f:
+                      return dict(DEFAULTS, **json.load(f))
+              except (OSError, ValueError):
+                  return dict(DEFAULTS)
+
+          def run(*a):
+              return subprocess.run(a, capture_output=True, text=True).stdout
+
+          def xf(channel, prop, value, kind="string"):
+              run("xfconf-query", "-c", channel, "-p", prop, "-n", "-t", kind, "-s", value)
+
+          def wallpaper(path):
+              props = [p for p in run("xfconf-query", "-c", "xfce4-desktop", "-l").split()
+                       if p.endswith("last-image")]
+              for line in run("xrandr", "--listmonitors").splitlines()[1:]:
+                  props.append("/backdrop/screen0/monitor%s/workspace0/last-image" % line.split()[-1])
+              for p in set(props):
+                  xf("xfce4-desktop", p, path)
+
+          def style(c):
+              accent, panel = COLORS[c["renk"]]
+              alpha = "0.65" if c["saydam"] else "1"
+              os.makedirs(HOME + "/.config/gtk-3.0", exist_ok=True)
+              with open(HOME + "/.config/gtk-3.0/gtk.css", "w") as f:
+                  f.write("*:selected, selection { background-color: %s; color: #ffffff; }\n" % accent)
+                  f.write("switch:checked, progressbar progress, scale highlight "
+                          "{ background-color: %s; background-image: none; border-color: %s; }\n" % (accent, accent))
+                  f.write(".xfce4-panel { background-color: rgba(%s,%s); }\n" % (panel, alpha))
+
+          def effects(c):
+              run("pkill", "-x", "picom")
+              on = c["animasyon"] or c["kose"]
+              xf("xfwm4", "/general/use_compositing", "false" if on else "true", "bool")
+              if not on:
+                  return
+              path = HOME + "/.config/triloth-picom.conf"
+              with open(path, "w") as f:
+                  f.write('backend = "xrender";\nvsync = true;\n')
+                  if c["kose"]:
+                      f.write("corner-radius = 12;\n")
+                  if c["animasyon"]:
+                      f.write('animations = ({ triggers = ["open", "show"]; preset = "appear"; },\n'
+                              '  { triggers = ["close", "hide"]; preset = "disappear"; });\n')
+              subprocess.Popen(["picom", "--config", path], start_new_session=True)
+
+          def services(c):
+              run("redshift", "-x")
+              if c["gece"]:
+                  run("redshift", "-P", "-O", "4200")
+              run("pkill", "-x", "conky")
+              if c["arac"]:
+                  subprocess.Popen(["conky", "-c", "/usr/share/triloth/conky.conf"], start_new_session=True)
+
+          def session():
+              c = load()
+              for key, cmd in [("<Super>v", "xfce4-popup-clipman"), ("<Super>s", "xfce4-appfinder"),
+                               ("<Super><Alt>s", "orca --replace")]:
+                  xf("xfce4-keyboard-shortcuts", "/commands/custom/" + key, cmd)
+              effects(c)
+              services(c)
+              if c["ses"]:
+                  subprocess.Popen(["paplay", "/usr/share/triloth/acilis.wav"])
+
+          def window():
+              c = load()
+              win = Gtk.Window(title="Triloth Görünüm")
+              win.set_default_size(420, 500)
+              win.set_position(Gtk.WindowPosition.CENTER)
+              grid = Gtk.Grid(row_spacing=8, column_spacing=12, margin=20)
+              win.add(grid)
+              walls = sorted(f[:-4] for f in os.listdir(WALLS))
+              combos = {}
+              rows = [("duvar", "Duvar kâğıdı", ["Değiştirme"] + walls), ("renk", "Renk", list(COLORS)),
+                      ("simge", "Simgeler", ICONS), ("imlec", "İmleç", CURSORS)]
+              for y, (key, title, items) in enumerate(rows):
+                  box = Gtk.ComboBoxText(hexpand=True)
+                  for i in items:
+                      box.append_text(i)
+                  box.set_active(items.index(c[key]) if c[key] in items else 0)
+                  grid.attach(Gtk.Label(label=title, xalign=0), 0, y, 1, 1)
+                  grid.attach(box, 1, y, 1, 1)
+                  combos[key] = box
+              checks = {}
+              for y, (key, title) in enumerate(CHECKS, len(rows)):
+                  checks[key] = Gtk.CheckButton(label=title, active=c[key])
+                  grid.attach(checks[key], 0, y, 2, 1)
+
+              def apply(_):
+                  for key, box in combos.items():
+                      c[key] = box.get_active_text()
+                  for key, box in checks.items():
+                      c[key] = box.get_active()
+                  with open(CONF, "w") as f:
+                      json.dump(c, f)
+                  if c["duvar"] != "Değiştirme":
+                      wallpaper("%s/%s.svg" % (WALLS, c["duvar"]))
+                  xf("xsettings", "/Net/IconThemeName", c["simge"])
+                  xf("xsettings", "/Gtk/CursorThemeName", c["imlec"])
+                  style(c)
+                  effects(c)
+                  services(c)
+                  subprocess.Popen(["xfce4-panel", "-r"])
+
+              button = Gtk.Button(label="Uygula")
+              button.connect("clicked", apply)
+              grid.attach(button, 0, len(rows) + len(CHECKS), 2, 1)
+              win.connect("destroy", Gtk.main_quit)
+              win.show_all()
+              Gtk.main()
+
+          if __name__ == "__main__":
+              session() if "--oturum" in sys.argv else window()
+          EOF
+          cat > config/triloth-assets.py <<'EOF'
+          import math, os, struct, wave
+          os.makedirs("/usr/share/backgrounds/triloth-paket", exist_ok=True)
+          os.makedirs("/usr/share/triloth", exist_ok=True)
+          sets = {"Mor Gezegen": ("#6d28d9", "#12062b"), "Gece Mavisi": ("#1d4ed8", "#050b24"),
+                  "Orman": ("#15803d", "#031a0c"), "Kizil": ("#b91c1c", "#21060a"),
+                  "Gun Batimi": ("#ea580c", "#3b0764"), "Okyanus": ("#0891b2", "#082f49"),
+                  "Gul": ("#db2777", "#2e0a1f"), "Uzay": ("#1e1b4b", "#000000")}
+          for name, (a, b) in sets.items():
+              stars = "".join('<circle cx="%d" cy="%d" r="2" fill="#fff" opacity="0.6"/>'
+                              % ((i * 397) % 1920, (i * 211) % 1080) for i in range(1, 90))
+              open("/usr/share/backgrounds/triloth-paket/%s.svg" % name, "w").write(
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">'
+                  '<defs><radialGradient id="g" cx="50%%" cy="45%%" r="70%%"><stop offset="0" stop-color="%s"/>'
+                  '<stop offset="1" stop-color="%s"/></radialGradient></defs>'
+                  '<rect width="1920" height="1080" fill="url(#g)"/>%s'
+                  '<circle cx="1500" cy="300" r="110" fill="#fff" opacity="0.25"/>'
+                  '<ellipse cx="1500" cy="300" rx="200" ry="50" fill="none" stroke="#fff" stroke-width="10" '
+                  'opacity="0.6" transform="rotate(-18 1500 300)"/></svg>' % (a, b, stars))
+          open("/usr/share/triloth/maskot.svg", "w").write(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="110">'
+              '<rect x="26" y="56" width="44" height="40" rx="14" fill="#e9d5ff"/>'
+              '<rect x="30" y="90" width="13" height="18" rx="6" fill="#a78bfa"/>'
+              '<rect x="53" y="90" width="13" height="18" rx="6" fill="#a78bfa"/>'
+              '<circle cx="48" cy="36" r="32" fill="#e9d5ff"/><circle cx="48" cy="37" r="23" fill="#3b1a70"/>'
+              '<circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="56" cy="34" r="4" fill="#fff"/>'
+              '<path d="M40 45 Q48 52 56 45" fill="none" stroke="#fff" stroke-width="3"/></svg>')
+          with wave.open("/usr/share/triloth/acilis.wav", "wb") as w:
+              w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
+              for note in (523, 659, 784, 1047):
+                  n = 4400
+                  w.writeframes(b"".join(struct.pack("<h", int(7000 * math.sin(2 * math.pi * note * i / 22050)
+                                * math.sin(math.pi * i / n))) for i in range(n)))
+           cat > $I/etc/lightdm/lightdm-gtk-greeter.conf.d/90-triloth.conf <<'EOF'
           [greeter]
           background=/usr/share/backgrounds/triloth.svg
           theme-name=Arc-Dark
