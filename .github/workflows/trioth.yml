@@ -1,0 +1,599 @@
+name: Triloth ISO
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - name: Araclari kur
+        run: |
+          apt-get update
+          apt-get install -y live-build qemu-system-x86 python3
+
+      - name: ISO derle
+        run: |
+          mkdir -p /root/triloth && cd /root/triloth
+          lb config \
+            --distribution trixie \
+            --architectures amd64 \
+            --debian-installer none \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --iso-volume TRILOTH \
+            --bootappend-live "boot=live components quiet splash locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul username=triloth hostname=triloth user-fullname=Triloth"
+          mkdir -p config/package-lists
+          P=config/package-lists/triloth.list.chroot
+          echo "xorg xfce4 xfce4-goodies lightdm network-manager-gnome locales keyboard-configuration arc-theme papirus-icon-theme" > $P
+          echo "firefox-esr firefox-esr-l10n-tr thunderbird libreoffice libreoffice-l10n-tr" >> $P
+          echo "vlc gimp audacity obs-studio git geany build-essential python3-pip" >> $P
+          echo "clamav clamtk gufw apparmor bleachbit zram-tools" >> $P
+          echo "wine gamemode mangohud gnome-software flatpak gnome-software-plugin-flatpak" >> $P
+          apt-get install -y wget
+          mkdir -p config/includes.chroot/etc/flatpak/remotes.d
+          wget -O config/includes.chroot/etc/flatpak/remotes.d/flathub.flatpakrepo https://dl.flathub.org/repo/flathub.flatpakrepo
+          D=config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+          mkdir -p $D
+          cat > $D/xsettings.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <channel name="xsettings" version="1.0">
+            <property name="Net" type="empty">
+              <property name="ThemeName" type="string" value="Arc-Dark"/>
+              <property name="IconThemeName" type="string" value="Papirus-Dark"/>
+            </property>
+          </channel>
+          EOF
+          echo "calamares calamares-settings-debian librsvg2-common" >> $P
+          I=config/includes.chroot
+          mkdir -p $I/usr/share/backgrounds $I/etc/skel/.config/gtk-3.0 $I/etc/calamares/modules config/hooks/normal
+          cat > $I/usr/share/backgrounds/triloth.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+            <defs><radialGradient id="g" cx="50%" cy="45%" r="70%">
+              <stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#12062b"/>
+            </radialGradient></defs>
+            <rect width="1920" height="1080" fill="url(#g)"/>
+            <circle cx="960" cy="420" r="130" fill="#c4b5fd"/>
+            <ellipse cx="960" cy="420" rx="240" ry="62" fill="none" stroke="#ffffff" stroke-width="16" transform="rotate(-18 960 420)"/>
+            <text x="960" y="700" font-family="sans-serif" font-size="110" fill="#ffffff" text-anchor="middle">Triloth</text>
+          </svg>
+          EOF
+          cat > $I/etc/skel/.config/gtk-3.0/gtk.css <<'EOF'
+          *:selected, selection { background-color: #7c3aed; color: #ffffff; }
+          switch:checked, progressbar progress, scale highlight { background-color: #7c3aed; background-image: none; border-color: #7c3aed; }
+          .xfce4-panel { background-color: #2a1650; }
+          EOF
+          cat > $I/etc/calamares/modules/netinstall.conf <<'EOF'
+          ---
+          groupsUrl: file:///etc/calamares/netinstall.yaml
+          required: false
+          label:
+            sidebar: "Programlar"
+            title: "Ek programlar"
+          EOF
+          cat > $I/etc/calamares/netinstall.yaml <<'EOF'
+          - name: "Video ve resim"
+            description: "Kdenlive, Inkscape, Blender"
+            selected: false
+            packages: [kdenlive, inkscape, blender]
+          - name: "Oyun"
+            description: "SuperTuxKart, Mahjong"
+            selected: false
+            packages: [supertuxkart, gnome-mahjongg]
+          - name: "Yazilim gelistirme"
+            description: "Node.js, Java"
+            selected: false
+            packages: [nodejs, npm, default-jdk]
+          - name: "Sistem araclari"
+            description: "Timeshift, htop"
+            selected: false
+            packages: [timeshift, htop]
+          EOF
+          echo "xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-pulseaudio-plugin python3-gi gir1.2-gtk-3.0 mate-polkit unattended-upgrades plymouth plymouth-themes librsvg2-bin locales-all" >> $P
+          mkdir -p $I/usr/share/icons/hicolor/scalable/apps $I/usr/local/bin $I/etc/xdg/autostart $I/etc/lightdm/lightdm-gtk-greeter.conf.d
+          cat > $I/usr/share/icons/hicolor/scalable/apps/triloth.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+            <circle cx="64" cy="64" r="34" fill="#a78bfa"/>
+            <ellipse cx="64" cy="64" rx="60" ry="16" fill="none" stroke="#ffffff" stroke-width="6" transform="rotate(-18 64 64)"/>
+          </svg>
+          EOF
+          cat > $D/xfce4-panel.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <channel name="xfce4-panel" version="1.0">
+            <property name="configver" type="int" value="2"/>
+            <property name="panels" type="array">
+              <value type="int" value="1"/>
+              <property name="panel-1" type="empty">
+                <property name="position" type="string" value="p=10;x=0;y=0"/>
+                <property name="position-locked" type="bool" value="true"/>
+                <property name="length" type="uint" value="100"/>
+                <property name="size" type="uint" value="48"/>
+                <property name="plugin-ids" type="array">
+                  <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/>
+                  <value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/>
+                  <value type="int" value="7"/>
+                </property>
+              </property>
+            </property>
+            <property name="plugins" type="empty">
+              <property name="plugin-1" type="string" value="separator">
+                <property name="expand" type="bool" value="true"/>
+                <property name="style" type="uint" value="0"/>
+              </property>
+              <property name="plugin-2" type="string" value="whiskermenu">
+                <property name="button-icon" type="string" value="triloth"/>
+              </property>
+              <property name="plugin-3" type="string" value="docklike"/>
+              <property name="plugin-4" type="string" value="separator">
+                <property name="expand" type="bool" value="true"/>
+                <property name="style" type="uint" value="0"/>
+              </property>
+              <property name="plugin-5" type="string" value="systray"/>
+              <property name="plugin-6" type="string" value="pulseaudio"/>
+              <property name="plugin-7" type="string" value="clock"/>
+            </property>
+          </channel>
+          EOF
+          cat > $I/usr/local/bin/triloth-welcome <<'EOF'
+          #!/usr/bin/python3
+          import os, subprocess, gi
+          gi.require_version("Gtk", "3.0")
+          from gi.repository import Gtk
+
+          def xf(channel, prop, kind, value):
+              subprocess.run(["xfconf-query", "-c", channel, "-p", prop, "-n", "-t", kind, "-s", value])
+
+          def combo(box, title, items):
+              box.pack_start(Gtk.Label(label=title, xalign=0), False, False, 0)
+              c = Gtk.ComboBoxText()
+              for i in items:
+                  c.append_text(i)
+              c.set_active(0)
+              box.pack_start(c, False, False, 0)
+              return c
+
+          win = Gtk.Window(title="Triloth Karşılama 1.4")
+          win.set_default_size(460, 360)
+          win.set_position(Gtk.WindowPosition.CENTER)
+          box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=24)
+          win.add(box)
+          import base64
+          from gi.repository import GdkPixbuf
+          loader = GdkPixbuf.PixbufLoader()
+          loader.write(base64.b64decode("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"))
+          loader.close()
+          box.pack_start(Gtk.Image.new_from_pixbuf(loader.get_pixbuf()), False, False, 0)
+          layout = combo(box, "Masaüstü düzeni", ["Ortada (varsayılan)", "Dock", "Klasik (solda)"])
+          theme = combo(box, "Tema", ["Koyu", "Açık"])
+          update = combo(box, "Güncellemeler", ["Sorarak", "Otomatik"])
+          more = Gtk.Button(label="Görünüm ayarları")
+          more.connect("clicked", lambda _: subprocess.Popen(["/usr/local/bin/triloth-gorunum"]))
+          box.pack_start(more, False, False, 0)
+          hub = Gtk.Button(label="Triloth Merkezi")
+          hub.connect("clicked", lambda _: subprocess.Popen(["/usr/local/bin/triloth-merkezi"]))
+          box.pack_start(hub, False, False, 0)
+          button = Gtk.Button(label="Başla")
+          box.pack_end(button, False, False, 0)
+
+          def apply(_):
+              l = layout.get_active()
+              xf("xfce4-panel", "/plugins/plugin-1/expand", "bool", "true" if l == 0 else "false")
+              xf("xfce4-panel", "/plugins/plugin-4/expand", "bool", "false" if l == 1 else "true")
+              xf("xfce4-panel", "/panels/panel-1/length", "uint", "1" if l == 1 else "100")
+              xf("xsettings", "/Net/ThemeName", "string", "Arc-Dark" if theme.get_active() == 0 else "Arc")
+              auto = "1" if update.get_active() == 1 else "0"
+              text = 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "%s";\n' % auto
+              r = subprocess.run(["pkexec", "sh", "-c", "printf '" + text + "' > /etc/apt/apt.conf.d/20auto-upgrades"])
+              if r.returncode != 0:
+                  return
+              open(os.path.expanduser("~/.config/triloth-welcome-done"), "w").close()
+              Gtk.main_quit()
+
+          button.connect("clicked", apply)
+          win.connect("destroy", Gtk.main_quit)
+          win.show_all()
+          Gtk.main()
+          EOF
+          cat > $I/etc/xdg/autostart/triloth-welcome.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Triloth Welcome
+          Exec=sh -c 'test -f "$HOME/.config/triloth-welcome-done" || /usr/local/bin/triloth-welcome'
+          EOF
+          cat > $I/etc/lightdm/lightdm-gtk-greeter.conf.d/90-triloth.conf <<'EOF'
+          [greeter]
+          background=/usr/share/backgrounds/triloth.svg
+          theme-name=Arc-Dark
+          EOF
+          echo "picom redshift conky-all xfce4-clipman orca speech-dispatcher dmz-cursor-theme adwaita-icon-theme pulseaudio-utils x11-xserver-utils" >> $P
+          mkdir -p $I/usr/share/triloth $I/usr/share/applications
+          cat > $I/usr/local/bin/triloth-gorunum <<'EOF'
+          #!/usr/bin/python3
+          import json, os, subprocess, sys, gi
+          gi.require_version("Gtk", "3.0")
+          from gi.repository import Gtk
+
+          HOME = os.path.expanduser("~")
+          CONF = HOME + "/.config/triloth.json"
+          WALLS = "/usr/share/backgrounds/triloth-paket"
+          COLORS = {"Mor": ("#7c3aed", "42,22,80"), "Mavi": ("#2563eb", "16,32,70"),
+                    "Yeşil": ("#16a34a", "12,52,32"), "Kırmızı": ("#dc2626", "70,18,22"),
+                    "Turuncu": ("#ea580c", "68,32,10")}
+          ICONS = ["Papirus-Dark", "Papirus", "Adwaita"]
+          CURSORS = ["Adwaita", "DMZ-White", "DMZ-Black"]
+          CHECKS = [("saydam", "Saydam görev çubuğu"), ("animasyon", "Pencere animasyonları"),
+                    ("kose", "Yuvarlak köşeler"), ("gece", "Gece ışığı"),
+                    ("arac", "Masaüstü saati ve sistem bilgisi"), ("ses", "Açılış sesi")]
+          DEFAULTS = {"duvar": "", "renk": "Mor", "simge": "Papirus-Dark", "imlec": "Adwaita",
+                      "saydam": False, "animasyon": False, "kose": False, "gece": False,
+                      "arac": False, "ses": True}
+
+          def load():
+              try:
+                  with open(CONF) as f:
+                      return dict(DEFAULTS, **json.load(f))
+              except (OSError, ValueError):
+                  return dict(DEFAULTS)
+
+          def run(*a):
+              return subprocess.run(a, capture_output=True, text=True).stdout
+
+          def xf(channel, prop, value, kind="string"):
+              run("xfconf-query", "-c", channel, "-p", prop, "-n", "-t", kind, "-s", value)
+
+          def wallpaper(path):
+              props = [p for p in run("xfconf-query", "-c", "xfce4-desktop", "-l").split()
+                       if p.endswith("last-image")]
+              for line in run("xrandr", "--listmonitors").splitlines()[1:]:
+                  props.append("/backdrop/screen0/monitor%s/workspace0/last-image" % line.split()[-1])
+              for p in set(props):
+                  xf("xfce4-desktop", p, path)
+
+          def style(c):
+              accent, panel = COLORS[c["renk"]]
+              alpha = "0.65" if c["saydam"] else "1"
+              os.makedirs(HOME + "/.config/gtk-3.0", exist_ok=True)
+              with open(HOME + "/.config/gtk-3.0/gtk.css", "w") as f:
+                  f.write("*:selected, selection { background-color: %s; color: #ffffff; }\n" % accent)
+                  f.write("switch:checked, progressbar progress, scale highlight "
+                          "{ background-color: %s; background-image: none; border-color: %s; }\n" % (accent, accent))
+                  f.write(".xfce4-panel { background-color: rgba(%s,%s); }\n" % (panel, alpha))
+
+          def effects(c):
+              run("pkill", "-x", "picom")
+              on = c["animasyon"] or c["kose"]
+              xf("xfwm4", "/general/use_compositing", "false" if on else "true", "bool")
+              if not on:
+                  return
+              path = HOME + "/.config/triloth-picom.conf"
+              with open(path, "w") as f:
+                  f.write('backend = "xrender";\nvsync = true;\n')
+                  if c["kose"]:
+                      f.write("corner-radius = 12;\n")
+                  if c["animasyon"]:
+                      f.write('animations = ({ triggers = ["open", "show"]; preset = "appear"; },\n'
+                              '  { triggers = ["close", "hide"]; preset = "disappear"; });\n')
+              subprocess.Popen(["picom", "--config", path], start_new_session=True)
+
+          def services(c):
+              run("redshift", "-x")
+              if c["gece"]:
+                  run("redshift", "-P", "-O", "4200")
+              run("pkill", "-x", "conky")
+              if c["arac"]:
+                  subprocess.Popen(["conky", "-c", "/usr/share/triloth/conky.conf"], start_new_session=True)
+
+          def session():
+              c = load()
+              for key, cmd in [("<Super>v", "xfce4-popup-clipman"), ("<Super>s", "xfce4-appfinder"),
+                               ("<Super><Alt>s", "orca --replace")]:
+                  xf("xfce4-keyboard-shortcuts", "/commands/custom/" + key, cmd)
+              effects(c)
+              services(c)
+              if c["ses"]:
+                  subprocess.Popen(["paplay", "/usr/share/triloth/acilis.wav"])
+
+          def window():
+              c = load()
+              win = Gtk.Window(title="Triloth Görünüm")
+              win.set_default_size(420, 500)
+              win.set_position(Gtk.WindowPosition.CENTER)
+              grid = Gtk.Grid(row_spacing=8, column_spacing=12, margin=20)
+              win.add(grid)
+              walls = sorted(f[:-4] for f in os.listdir(WALLS))
+              combos = {}
+              rows = [("duvar", "Duvar kâğıdı", ["Değiştirme"] + walls), ("renk", "Renk", list(COLORS)),
+                      ("simge", "Simgeler", ICONS), ("imlec", "İmleç", CURSORS)]
+              for y, (key, title, items) in enumerate(rows):
+                  box = Gtk.ComboBoxText(hexpand=True)
+                  for i in items:
+                      box.append_text(i)
+                  box.set_active(items.index(c[key]) if c[key] in items else 0)
+                  grid.attach(Gtk.Label(label=title, xalign=0), 0, y, 1, 1)
+                  grid.attach(box, 1, y, 1, 1)
+                  combos[key] = box
+              checks = {}
+              for y, (key, title) in enumerate(CHECKS, len(rows)):
+                  checks[key] = Gtk.CheckButton(label=title, active=c[key])
+                  grid.attach(checks[key], 0, y, 2, 1)
+
+              def apply(_):
+                  for key, box in combos.items():
+                      c[key] = box.get_active_text()
+                  for key, box in checks.items():
+                      c[key] = box.get_active()
+                  with open(CONF, "w") as f:
+                      json.dump(c, f)
+                  if c["duvar"] != "Değiştirme":
+                      wallpaper("%s/%s.svg" % (WALLS, c["duvar"]))
+                  xf("xsettings", "/Net/IconThemeName", c["simge"])
+                  xf("xsettings", "/Gtk/CursorThemeName", c["imlec"])
+                  style(c)
+                  effects(c)
+                  services(c)
+                  subprocess.Popen(["xfce4-panel", "-r"])
+
+              button = Gtk.Button(label="Uygula")
+              button.connect("clicked", apply)
+              grid.attach(button, 0, len(rows) + len(CHECKS), 2, 1)
+              win.connect("destroy", Gtk.main_quit)
+              win.show_all()
+              Gtk.main()
+
+          if __name__ == "__main__":
+              session() if "--oturum" in sys.argv else window()
+          EOF
+          cat > config/triloth-assets.py <<'EOF'
+          import math, os, struct, wave
+          os.makedirs("/usr/share/backgrounds/triloth-paket", exist_ok=True)
+          os.makedirs("/usr/share/triloth", exist_ok=True)
+          sets = {"Mor Gezegen": ("#6d28d9", "#12062b"), "Gece Mavisi": ("#1d4ed8", "#050b24"),
+                  "Orman": ("#15803d", "#031a0c"), "Kizil": ("#b91c1c", "#21060a"),
+                  "Gun Batimi": ("#ea580c", "#3b0764"), "Okyanus": ("#0891b2", "#082f49"),
+                  "Gul": ("#db2777", "#2e0a1f"), "Uzay": ("#1e1b4b", "#000000")}
+          for name, (a, b) in sets.items():
+              stars = "".join('<circle cx="%d" cy="%d" r="2" fill="#fff" opacity="0.6"/>'
+                              % ((i * 397) % 1920, (i * 211) % 1080) for i in range(1, 90))
+              open("/usr/share/backgrounds/triloth-paket/%s.svg" % name, "w").write(
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">'
+                  '<defs><radialGradient id="g" cx="50%%" cy="45%%" r="70%%"><stop offset="0" stop-color="%s"/>'
+                  '<stop offset="1" stop-color="%s"/></radialGradient></defs>'
+                  '<rect width="1920" height="1080" fill="url(#g)"/>%s'
+                  '<circle cx="1500" cy="300" r="110" fill="#fff" opacity="0.25"/>'
+                  '<ellipse cx="1500" cy="300" rx="200" ry="50" fill="none" stroke="#fff" stroke-width="10" '
+                  'opacity="0.6" transform="rotate(-18 1500 300)"/></svg>' % (a, b, stars))
+          open("/usr/share/triloth/maskot.svg", "w").write(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="110">'
+              '<rect x="26" y="56" width="44" height="40" rx="14" fill="#e9d5ff"/>'
+              '<rect x="30" y="90" width="13" height="18" rx="6" fill="#a78bfa"/>'
+              '<rect x="53" y="90" width="13" height="18" rx="6" fill="#a78bfa"/>'
+              '<circle cx="48" cy="36" r="32" fill="#e9d5ff"/><circle cx="48" cy="37" r="23" fill="#3b1a70"/>'
+              '<circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="56" cy="34" r="4" fill="#fff"/>'
+              '<path d="M40 45 Q48 52 56 45" fill="none" stroke="#fff" stroke-width="3"/></svg>')
+          with wave.open("/usr/share/triloth/acilis.wav", "wb") as w:
+              w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
+              for note in (523, 659, 784, 1047):
+                  n = 4400
+                  w.writeframes(b"".join(struct.pack("<h", int(7000 * math.sin(2 * math.pi * note * i / 22050)
+                                * math.sin(math.pi * i / n))) for i in range(n)))
+          EOF
+          sed "s#/usr/share#$I/usr/share#g" config/triloth-assets.py | python3
+          chmod -R a+rX $I
+          test -s $I/usr/share/triloth/maskot.svg
+          cat > $I/usr/share/triloth/conky.conf <<'EOF'
+          conky.config = { alignment = 'top_right', gap_x = 30, gap_y = 40, own_window = true,
+            own_window_type = 'desktop', own_window_transparent = true, double_buffer = true,
+            use_xft = true, font = 'Sans:size=11', default_color = 'white', update_interval = 2 }
+          conky.text = [[
+          ${font Sans:size=36}${time %H:%M}${font}
+          ${time %d.%m.%Y}
+          CPU: ${cpu}%
+          RAM: ${mem} / ${memmax}
+          Disk: ${fs_free /} boş
+          ]]
+          EOF
+          cat > $I/usr/share/applications/triloth-gorunum.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Triloth Görünüm
+          Exec=/usr/local/bin/triloth-gorunum
+          Icon=triloth
+          Categories=Settings;
+          EOF
+          cat > $I/etc/xdg/autostart/triloth-session.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Triloth Session
+          Exec=/usr/local/bin/triloth-gorunum --oturum
+          EOF
+          echo "timeshift blueman cups system-config-printer pciutils xfce4-terminal" >> $P
+          echo "kdeconnect remmina" >> $P
+          cat > $I/usr/local/bin/triloth-merkezi <<'EOF'
+          #!/usr/bin/python3
+          import json, os, subprocess, gi
+          gi.require_version("Gtk", "3.0")
+          from gi.repository import Gtk
+
+          APTCONF = "/etc/apt/apt.conf.d/80triloth-yedek"
+          YEDEK = ('DPkg::Pre-Invoke {"find /run/triloth-yedek -mmin -60 2>/dev/null | grep -q . || '
+                   '{ timeshift --create --comments guncelleme && touch /run/triloth-yedek; } || true";};\n')
+
+          def start(*cmd):
+              try:
+                  subprocess.Popen(cmd, start_new_session=True)
+              except OSError as e:
+                  message("Açılamadı: %s" % e)
+
+          def terminal(cmd):
+              start("xfce4-terminal", "-x", "sh", "-c", cmd + "; echo; echo 'Kapatmak için Enter'; read x")
+
+          def message(text, question=False):
+              d = Gtk.MessageDialog(text=text, buttons=Gtk.ButtonsType.YES_NO if question else Gtk.ButtonsType.OK)
+              answer = d.run()
+              d.destroy()
+              return answer == Gtk.ResponseType.YES
+
+          def flat(app):
+              terminal("flatpak install flathub " + app)
+
+          def drivers():
+              info = subprocess.run(["lspci"], capture_output=True, text=True).stdout.lower()
+              packages = ["firmware-linux", "firmware-misc-nonfree"]
+              for word, pkg in [("nvidia", "linux-headers-amd64 nvidia-driver"), ("amd/ati", "firmware-amd-graphics"),
+                                ("realtek", "firmware-realtek"), ("atheros", "firmware-atheros"),
+                                ("wireless", "firmware-iwlwifi" if "intel" in info else "")]:
+                  if word in info and pkg:
+                      packages.append(pkg)
+              names = " ".join(packages)
+              if message("Önerilen sürücüler:\n%s\n\nKurulsun mu?" % names.replace(" ", "\n"), True):
+                  terminal("sudo apt-get update && sudo apt-get install " + names)
+
+          def auto_backup():
+              if message("Güncellemelerden önce otomatik yedek açılsın mı?\n"
+                         "Hayır derseniz kapatılır. Önce Yedekleme ekranını bir kez ayarlayın.", True):
+                  subprocess.run(["pkexec", "tee", APTCONF], input=YEDEK, text=True, capture_output=True)
+              else:
+                  subprocess.run(["pkexec", "rm", "-f", APTCONF])
+
+          def game_mode():
+              on = message("Oyun modu açılsın mı?\nHayır derseniz kapatılır.", True)
+              if on:
+                  subprocess.run(["pkill", "-x", "picom"])
+              subprocess.run(["xfconf-query", "-c", "xfwm4", "-p", "/general/use_compositing",
+                              "-n", "-t", "bool", "-s", "false" if on else "true"])
+
+          def light_mode():
+              path = os.path.expanduser("~/.config/triloth.json")
+              try:
+                  with open(path) as f:
+                      c = json.load(f)
+              except (OSError, ValueError):
+                  c = {}
+              c.update(saydam=False, animasyon=False, kose=False, arac=False, ses=False)
+              with open(path, "w") as f:
+                  json.dump(c, f)
+              start("/usr/local/bin/triloth-gorunum", "--oturum")
+              message("Hafif mod açıldı.")
+
+          def guide():
+              message("TRILOTH REHBERİ\n\n"
+                      "Program kurmak: Program mağazası\n"
+                      "İnternet yoksa: Sorun giderme > İnterneti onar\n"
+                      "Bilgisayar yavaşsa: Hafif mod ve Açılış programları\n"
+                      "Güncellemeden önce: Yedekleme\n"
+                      "Pano: Windows tuşu + V\n"
+                      "Arama: Windows tuşu + S")
+
+          PAGES = {
+              "Bakım": [("Temizlik", lambda: start("bleachbit")), ("Virüs tarama", lambda: start("clamtk")),
+                        ("Güncelle", lambda: terminal("sudo apt-get update && sudo apt-get full-upgrade")),
+                        ("Sürücüler", drivers), ("Yedekleme", lambda: start("timeshift-launcher")),
+                        ("Otomatik yedek", auto_backup)],
+              "Programlar": [("Program mağazası", lambda: start("gnome-software")), ("Oyun modu", game_mode),
+                             ("Çeviri (internet)", lambda: start("xdg-open", "https://translate.google.com")),
+                             ("Açılış programları", lambda: start("xfce4-session-settings"))],
+              "Ayarlar": [("Görünüm", lambda: start("/usr/local/bin/triloth-gorunum")),
+                          ("Tüm ayarlar", lambda: start("xfce4-settings-manager")),
+                          ("Ağ", lambda: start("nm-connection-editor")),
+                          ("Bluetooth", lambda: start("blueman-manager")),
+                          ("Yazıcı", lambda: start("system-config-printer")),
+                          ("Güvenlik duvarı", lambda: start("gufw")), ("Büyüteç", lambda: message("Alt tuşuna basılı tutup fare tekerleğini çevirin.")),
+                          ("Hafif mod", light_mode)],
+              "Oyun": [("Steam", lambda: flat("com.valvesoftware.Steam")),
+                       ("Heroic (Epic ve GOG)", lambda: flat("com.heroicgameslauncher.hgl")),
+                       ("Lutris", lambda: flat("net.lutris.Lutris")),
+                       ("Ücretsiz yarış oyunu", lambda: terminal("sudo apt-get update && sudo apt-get install supertuxkart"))],
+              "Bağlantı ve YZ": [("Telefonu bağla", lambda: start("kdeconnect-app")),
+                                 ("Uzaktan bağlan", lambda: start("remmina")),
+                                 ("Ekran görüntüsü", lambda: start("xfce4-screenshooter")),
+                                 ("Ekran kaydı", lambda: start("obs")),
+                                 ("YZ: internetten", lambda: start("xdg-open", "https://duck.ai")),
+                                 ("YZ: bilgisayarda", lambda: flat("com.jeffser.Alpaca"))],
+              "Sorun giderme": [
+                  ("İnterneti onar", lambda: terminal("sudo systemctl restart NetworkManager && nmcli general")),
+                  ("Sesi onar", lambda: terminal("systemctl --user restart pipewire pipewire-pulse || pulseaudio -k")),
+                  ("Bozuk paketleri onar", lambda: terminal("sudo dpkg --configure -a && sudo apt-get -f install")),
+                  ("Rehber", guide)],
+          }
+
+          win = Gtk.Window(title="Triloth Merkezi")
+          win.set_default_size(640, 420)
+          win.set_position(Gtk.WindowPosition.CENTER)
+          tabs = Gtk.Notebook()
+          win.add(tabs)
+          for title, items in PAGES.items():
+              grid = Gtk.Grid(row_spacing=10, column_spacing=10, margin=18, column_homogeneous=True)
+              for i, (label, action) in enumerate(items):
+                  button = Gtk.Button(label=label, hexpand=True)
+                  button.set_size_request(-1, 56)
+                  button.connect("clicked", lambda _, a=action: a())
+                  grid.attach(button, i % 2, i // 2, 1, 1)
+              tabs.append_page(grid, Gtk.Label(label=title))
+          win.connect("destroy", Gtk.main_quit)
+          win.show_all()
+          Gtk.main()
+          EOF
+          cat > $I/usr/share/applications/triloth-merkezi.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Triloth Merkezi
+          Exec=/usr/local/bin/triloth-merkezi
+          Icon=triloth
+          Categories=Settings;System;
+          EOF
+          cat > config/hooks/normal/9000-triloth.hook.chroot <<'EOF'
+          #!/bin/sh
+          set -e
+          for f in /usr/share/backgrounds/xfce/*.svg; do
+            cp /usr/share/backgrounds/triloth.svg "$f"
+          done
+          sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Triloth 1.0"/; s/^NAME=.*/NAME="Triloth"/' /usr/lib/os-release
+          S=/etc/calamares/settings.conf
+          sed -i '0,/^\( *\)- users *$/s//\1- netinstall\n\1- users/' $S
+          grep -q '^ *- packages *$' $S || sed -i 's/^\( *\)- umount *$/\1- packages\n\1- umount/' $S
+          if [ ! -f /etc/calamares/modules/packages.conf ]; then
+            printf -- '---\nbackend: apt\nupdate_db: true\n' > /etc/calamares/modules/packages.conf
+          fi
+          sed -i 's/Debian GNU\/Linux/Triloth/g; s/Debian/Triloth/g' /etc/calamares/branding/debian/branding.desc
+          for f in /usr/share/applications/*install-debian*.desktop; do
+            [ -f "$f" ] && sed -i '/^Name/s/Debian/Triloth/g' "$f"
+          done
+          chmod +x /usr/local/bin/triloth-welcome
+          chmod +x /usr/local/bin/triloth-gorunum
+          chmod +x /usr/local/bin/triloth-merkezi
+          rsvg-convert -w 128 -h 128 /usr/share/icons/hicolor/scalable/apps/triloth.svg -o /usr/share/plymouth/themes/spinner/watermark.png
+          plymouth-set-default-theme spinner
+          update-initramfs -u
+          for f in /usr/share/applications/*install-debian*.desktop; do
+            [ -f "$f" ] && sed -i 's/^Icon=.*/Icon=triloth/' "$f"
+          done
+          gtk-update-icon-cache -f /usr/share/icons/hicolor
+          EOF
+          chmod +x config/hooks/normal/9000-triloth.hook.chroot
+          lb build
+          cp ./*.iso "$GITHUB_WORKSPACE/triloth.iso"
+
+      - name: Sanal makinede test et
+        run: |
+          (sleep 20; echo "sendkey ret"; sleep 240; echo "screendump $GITHUB_WORKSPACE/ekran.png -f png"; sleep 10; echo quit) |
+          qemu-system-x86_64 -m 4096 -smp 2 -accel kvm -accel tcg \
+            -cdrom "$GITHUB_WORKSPACE/triloth.iso" -display none -vga std -monitor stdio
+
+      - name: Release olarak yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apt-get install -y gh
+          cd "$GITHUB_WORKSPACE"
+          if [ "$(stat -c %s triloth.iso)" -ge 2000000000 ]; then
+            split -b 1900M -d triloth.iso triloth.iso.part
+            rm triloth.iso
+          fi
+          gh release create "triloth-$GITHUB_RUN_NUMBER" triloth.iso* ekran.png \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Triloth $GITHUB_RUN_NUMBER"
