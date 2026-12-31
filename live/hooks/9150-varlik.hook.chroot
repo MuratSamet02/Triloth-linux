@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+W=/usr/share/backgrounds/triloth.svg
+rsvg-convert -w 1920 -h 1080 $W -o /usr/share/backgrounds/triloth-gece.png
+sed 's/#0b0620/#1e40af/; s/#3b1680/#38bdf8/; s/#c026d3/#e0f2fe/' $W | rsvg-convert -w 1920 -h 1080 -o /usr/share/backgrounds/triloth-gunduz.png
+sed 's/#0b0620/#3b0764/; s/#3b1680/#be185d/; s/#c026d3/#fb923c/' $W | rsvg-convert -w 1920 -h 1080 -o /usr/share/backgrounds/triloth-aksam.png
+mkdir -p /usr/share/sounds
+python3 - <<'PY'
+import math, struct, wave
+with wave.open("/usr/share/sounds/triloth.wav", "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
+    for f in (523, 659, 784, 1047):
+        w.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(2 * math.pi * f * i / 22050) * math.sin(math.pi * i / 4400))) for i in range(4400)))
+PY

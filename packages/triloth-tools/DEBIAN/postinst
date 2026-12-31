@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+mkdir -p /etc/systemd/system/multi-user.target.wants
+ln -sf ../triloth-fabrika.service /etc/systemd/system/multi-user.target.wants/triloth-fabrika.service
+ln -sf ../triloth-guvenlik.service /etc/systemd/system/multi-user.target.wants/triloth-guvenlik.service

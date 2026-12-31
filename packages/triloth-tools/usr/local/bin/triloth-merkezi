@@ -1,0 +1,72 @@
+#!/usr/bin/python3
+import sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+import subprocess, sys, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+def start(*cmd):
+    try:
+        subprocess.Popen(cmd, start_new_session=True)
+    except OSError as e:
+        d = Gtk.MessageDialog(text="Açılamadı: %s" % e, buttons=Gtk.ButtonsType.OK)
+        d.run()
+        d.destroy()
+
+app = lambda *c: lambda: start(*c)
+term = lambda c: lambda: start("konsole", "-e", "sh", "-c", c + "; echo Kapatmak icin Enter; read x")
+tool = lambda n: app("/usr/local/bin/triloth-arac", n)
+flat = lambda n: term("flatpak install flathub " + n)
+kcm = lambda n: app("systemsettings", n)
+
+PAGES = {
+    "Görünüm": [("Özelleştirme ve yedek", app("/usr/local/bin/triloth-ayar")), ("Düzen, tema, efektler", app("/usr/local/bin/triloth-gorunum")), ("Duvar kâğıdı", kcm("kcm_wallpaper")),
+                ("Pencere döşeme ve efektler", kcm("kcm_kwin_effects")), ("Gece ışığı", kcm("kcm_nightlight"))],
+    "Programlar": [("Program mağazası", app("plasma-discover")), ("Web uygulaması", tool("web")),
+                   ("Steam", flat("com.valvesoftware.Steam")), ("Heroic", flat("com.heroicgameslauncher.hgl")),
+                   ("Lutris", flat("net.lutris.Lutris")), ("Yapay zekâ (yerel)", flat("com.jeffser.Alpaca")),
+                   ("Yapay zekâ (internet)", app("xdg-open", "https://duck.ai"))],
+    "Cihazlar": [("Telefonu bağla", app("kdeconnect-app")), ("Bluetooth", kcm("kcm_bluetooth")),
+                 ("Yazıcı", kcm("kcm_printer_manager")), ("Güç modu", kcm("kcm_powerdevilprofilesconfig")),
+                 ("Ekran paylaş", app("krfb")), ("Google Drive", app("dolphin", "gdrive:/"))],
+    "Geçiş": [("Windows dosyalarımı taşı", tool("tasi")), ("PDF düzenle", app("pdfarranger"))],
+    "Araçlar": [("Ekrandaki yazıyı kopyala", tool("ocr")), ("Kare kodla dosya gönder", tool("qr")),
+                ("Alarm ve hatırlatıcı", app("kalarm")), ("Kısayol oluşturucu", kcm("kcm_keys")),
+                ("Yinelenen dosyalar", term("fdupes -r $HOME")),
+                ("Sesle yazma ve çevrimdışı çeviri", flat("net.mkiol.SpeechNote")),
+                ("Canlı altyazı (İngilizce)", flat("net.sapples.LiveCaptions")),
+                ("OneDrive eşitle", term("onedrive --synchronize")), ("Tema mağazası", kcm("kcm_lookandfeel")),
+                ("Saate göre duvar kâğıdı", tool("saat")), ("Açılış sesi aç/kapat", tool("sessiz")),
+                ("Eğitim paketi", term("sudo apt-get update && sudo apt-get install gcompris-qt kgeography kalzium stellarium"))],
+    "Aile": [("Kullanıcı hesapları", kcm("kcm_users")), ("Süre sınırı", app("timekpra")),
+             ("Program izinleri", kcm("kcm_flatpak")), ("Güncelleme öncesi yedek", tool("yedek"))],
+    "Güvenlik": [("Gizlilik ve izinler", app("/usr/local/bin/triloth-gizlilik")),
+                 ("Sistem doktoru", tool("doktor")), ("Hata raporu", tool("rapor")),
+                 ("Hepsini güncelle", term("sudo apt-get update && sudo apt-get full-upgrade; flatpak update")),
+                 ("Anlık görüntü al", term("sudo /usr/sbin/triloth-anlik al elle")),
+                 ("Geri dön", term("sudo /usr/sbin/triloth-anlik geri-don")),
+                 ("Sıfırla (dosyalar kalır)", term("sudo /usr/sbin/triloth-anlik sifirla")),
+                 ("Açılış onarımı (USB'den)", term("sudo /usr/sbin/triloth-onar")),
+                 ("Disk ve USB şifrele", app("partitionmanager")), ("Timeshift", app("timeshift-launcher")),
+                 ("Güvenlik duvarı", kcm("kcm_firewall")), ("Şifre kasası", app("keepassxc")),
+                 ("Virüs tarama", app("clamtk")), ("Temizlik", app("bleachbit"))],
+}
+win = Gtk.Window(title="Triloth Merkezi")
+win.set_default_size(820, 600)
+win.set_position(Gtk.WindowPosition.CENTER)
+tabs = Gtk.Notebook()
+win.add(tabs)
+for title, items in PAGES.items():
+    grid = Gtk.Grid(row_spacing=10, column_spacing=10, margin=18, column_homogeneous=True)
+    for i, (label, action) in enumerate(items):
+        b = Gtk.Button(label=label, hexpand=True)
+        b.set_size_request(-1, 56)
+        b.connect("clicked", lambda _, a=action: a())
+        grid.attach(b, i % 3, i // 3, 1, 1)
+    tabs.append_page(grid, Gtk.Label(label=title))
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+if len(sys.argv) > 1:
+    tabs.set_current_page(int(sys.argv[1]))
+Gtk.main()

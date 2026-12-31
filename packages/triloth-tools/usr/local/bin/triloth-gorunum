@@ -1,0 +1,111 @@
+#!/usr/bin/python3
+import sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+import base64, os, subprocess, sys, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GdkPixbuf, GLib
+
+MASKOT = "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"
+LAYOUTS = [("Mevcut düzeni koru", None), ("Windows 11", "orta"), ("Klasik Windows", "klasik"), ("macOS tarzı", "mac"), ("Üst çubuk", "ust")]
+COLORS = [("Mor", "#7c3aed"), ("Mavi", "#2563eb"), ("Yeşil", "#16a34a"), ("Turuncu", "#ea580c")]
+EFFECTS = [("blur", "Buzlu cam"), ("wobblywindows", "Jöle pencereler"), ("cube", "Küp masaüstü")]
+
+def run(*a):
+    try:
+        subprocess.run(a, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(a, e)
+
+def radios(items):
+    out = []
+    for text in items:
+        out.append(Gtk.RadioButton.new_with_label_from_widget(out[0] if out else None, text))
+    return out
+
+def chosen(buttons):
+    return [b.get_active() for b in buttons].index(True)
+
+def page(title, widgets):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    head = Gtk.Label()
+    head.set_markup('<span size="x-large" weight="bold">%s</span>' % title)
+    for w in [head] + widgets:
+        box.pack_start(w, False, False, 0)
+    return box
+
+loader = GdkPixbuf.PixbufLoader()
+loader.write(base64.b64decode(MASKOT))
+loader.close()
+
+layout = radios([n for n, _ in LAYOUTS])
+theme = radios(["Koyu", "Açık"])
+color = radios([n for n, _ in COLORS])
+effects = [Gtk.CheckButton(label=n, active=k == "blur") for k, n in EFFECTS]
+try:
+    GUNCELLEME = 'Unattended-Upgrade "1"' in open("/etc/apt/apt.conf.d/21triloth").read()
+except OSError:
+    GUNCELLEME = False
+auto = Gtk.CheckButton(label="Güvenlik güncellemelerini otomatik kur", active=GUNCELLEME)
+undo = Gtk.Button(label="Önceki düzene dön")
+undo.connect("clicked", lambda _: ortak.arka(lambda: run("/usr/local/bin/triloth-duzen", "geri")))
+pages = [
+    page("Triloth'a hoş geldin", [Gtk.Image.new_from_pixbuf(loader.get_pixbuf()),
+                                  Gtk.Label(label="Birkaç adımda sana göre ayarlayalım.")]),
+    page("Masaüstü düzeni", layout + [undo]),
+    page("Tema ve renk", theme + [Gtk.Separator()] + color),
+    page("Efektler ve güncelleme", effects + [Gtk.Separator(), auto]),
+    page("Maskot turu", [Gtk.Label(label="Windows tuşu: başlat menüsü\nWindows + W: genel bakış\n"
+                                   "Windows + V: pano geçmişi\nTriloth Merkezi: tüm araçlar")]),
+]
+
+win = Gtk.Window(title="Triloth Görünüm 4.2")
+win.set_default_size(540, 460)
+win.set_position(Gtk.WindowPosition.CENTER)
+root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=24)
+win.add(root)
+stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+root.pack_start(stack, True, True, 0)
+for i, p in enumerate(pages):
+    stack.add_named(p, str(i))
+nav = Gtk.Box(spacing=8, homogeneous=True)
+back, nxt = Gtk.Button(label="Geri"), Gtk.Button()
+nav.pack_start(back, True, True, 0)
+nav.pack_start(nxt, True, True, 0)
+root.pack_end(nav, False, False, 0)
+step = 0
+
+def show(i):
+    global step
+    step = i
+    stack.set_visible_child_name(str(i))
+    back.set_sensitive(i > 0)
+    nxt.set_label("Uygula" if i == len(pages) - 1 else "İleri")
+
+pick = []
+
+def work():
+    run("plasma-apply-lookandfeel", "-a",
+        "org.kde.breezedark.desktop" if pick[1] == 0 else "org.kde.breeze.desktop")
+    run("plasma-apply-colorscheme", "--accent-color", COLORS[pick[2]][1])
+    for i, (key, _) in enumerate(EFFECTS):
+        run("kwriteconfig6", "--file", "kwinrc", "--group", "Plugins", "--key", key + "Enabled",
+            "true" if pick[3][i] else "false")
+    run("dbus-send", "--session", "--dest=org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
+    if LAYOUTS[pick[0]][1]:
+        run("/usr/local/bin/triloth-duzen", LAYOUTS[pick[0]][1])
+    if pick[4] != GUNCELLEME:
+        run("pkexec", "/usr/sbin/triloth-yetkili", "guncelleme-ac" if pick[4] else "guncelleme-kapat")
+
+def apply():
+    pick[:] = [chosen(layout), chosen(theme), chosen(color), [e.get_active() for e in effects], auto.get_active()]
+    nxt.set_sensitive(False)
+    nxt.set_label("Uygulanıyor…")
+    ortak.arka(work, lambda _: Gtk.main_quit())
+
+back.connect("clicked", lambda _: show(step - 1))
+nxt.connect("clicked", lambda _: apply() if step == len(pages) - 1 else show(step + 1))
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+show(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
+Gtk.main()

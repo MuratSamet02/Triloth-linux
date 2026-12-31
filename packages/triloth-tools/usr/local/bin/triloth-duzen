@@ -1,0 +1,35 @@
+#!/usr/bin/python3
+# Masaüstü düzenini Plasma betiğiyle kurar
+import os, shutil, subprocess, sys, time
+
+AYAR = os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appletsrc")
+YEDEK = AYAR + ".triloth-yedek"
+if sys.argv[1:] == ["geri"]:
+    if not os.path.exists(YEDEK):
+        sys.exit("Yedek yok")
+    subprocess.run(["kquitapp6", "plasmashell"])
+    time.sleep(2)
+    shutil.copy2(YEDEK, AYAR)
+    subprocess.Popen(["plasmashell"], start_new_session=True)
+    sys.exit()
+if os.path.exists(AYAR):
+    shutil.copy2(AYAR, YEDEK)
+
+START = 'var k=p.addWidget("org.kde.plasma.kickoff");k.currentConfigGroup=["General"];k.writeConfig("icon","triloth");'
+ADD = lambda *n: "".join('p.addWidget("org.kde.plasma.%s");' % x for x in n)
+BAR = lambda place, height: 'var p=new Panel;p.location="%s";p.height=%d;p.floating=true;' % (place, height)
+JS = {
+    "orta": BAR("bottom", 50) + ADD("panelspacer") + START + ADD("icontasks", "panelspacer", "systemtray", "digitalclock"),
+    "klasik": BAR("bottom", 46) + START + ADD("icontasks", "panelspacer", "systemtray", "digitalclock"),
+    "mac": BAR("top", 30) + START + ADD("appmenu", "panelspacer", "systemtray", "digitalclock")
+           + BAR("bottom", 56) + 'p.lengthMode="fit";' + ADD("icontasks"),
+    "ust": BAR("top", 36) + START + ADD("icontasks", "panelspacer", "digitalclock", "panelspacer", "systemtray"),
+}
+name = sys.argv[1] if len(sys.argv) > 1 else "orta"
+script = "panels().forEach(function(x){x.remove()});" + JS.get(name, JS["orta"])
+for _ in range(20):
+    r = subprocess.run(["dbus-send", "--session", "--print-reply", "--dest=org.kde.plasmashell",
+                        "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", "string:" + script])
+    if r.returncode == 0:
+        break
+    time.sleep(2)

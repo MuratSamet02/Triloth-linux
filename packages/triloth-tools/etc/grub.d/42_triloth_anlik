@@ -1,0 +1,22 @@
+#!/bin/sh
+# Açılış menüsüne "Önceki duruma dön" girdileri ekler
+set -e
+[ "$(findmnt -no FSTYPE /)" = btrfs ] || exit 0
+. /usr/share/grub/grub-mkconfig_lib
+AYGIT=$(findmnt -nvo SOURCE /)
+UUID=$(findmnt -no UUID /)
+M=$(mktemp -d)
+mount -o ro,subvolid=5 "$AYGIT" "$M"
+trap 'umount "$M"; rmdir "$M"' EXIT
+[ -d "$M/@snapshots" ] || exit 0
+echo "submenu 'Triloth: önceki duruma dön' {"
+for ad in $(ls "$M/@snapshots" | sort -r); do
+  k=$(ls "$M/@snapshots/$ad/boot" 2>/dev/null | sed -n 's/^vmlinuz-//p' | sort -V | tail -n 1)
+  [ -n "$k" ] || continue
+  echo "menuentry '$ad' {"
+  prepare_grub_to_access_device "$AYGIT"
+  echo "  linux /@snapshots/$ad/boot/vmlinuz-$k root=UUID=$UUID ro rootflags=subvol=@snapshots/$ad ${GRUB_CMDLINE_LINUX}"
+  echo "  initrd /@snapshots/$ad/boot/initrd.img-$k"
+  echo "}"
+done
+echo "}"

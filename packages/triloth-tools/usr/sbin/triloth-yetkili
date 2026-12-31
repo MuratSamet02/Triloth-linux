@@ -1,0 +1,63 @@
+#!/usr/bin/python3
+"""Yalnızca sabit komutları çalıştıran yetkili yardımcı."""
+import os, select, subprocess, sys
+KOK = os.environ.get("TRILOTH_KOK", "") if os.getuid() != 0 or "PKEXEC_UID" not in os.environ else ""
+YEREL = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+QR_PORT = "8765"
+
+def ufw(*a):
+    subprocess.run(["ufw"] + list(a), check=True, stdout=subprocess.DEVNULL)
+
+def yaz(yol, metin):
+    yol = KOK + yol
+    os.makedirs(os.path.dirname(yol), exist_ok=True)
+    with open(yol, "w") as f:
+        f.write(metin)
+
+def kdeconnect(ac):
+    for ag in YEREL + ["fe80::/10"]:
+        for proto in ("tcp", "udp"):
+            kural = ["allow", "from", ag, "to", "any", "port", "1714:1764", "proto", proto]
+            ufw(*(kural if ac else ["delete"] + kural))
+
+def qr():
+    kurallar = [["allow", "from", ag, "to", "any", "port", QR_PORT, "proto", "tcp"] for ag in YEREL]
+    try:
+        for k in kurallar:
+            ufw(*k)
+        print("ACIK", flush=True)
+        select.select([sys.stdin], [], [], 600)  # pencere kapanınca ya da 10 dakikada biter
+    finally:
+        for k in kurallar:
+            ufw("delete", *k)
+
+def kamera(ac):
+    yol = "/etc/modprobe.d/triloth-kamera.conf"
+    if ac:
+        if os.path.exists(KOK + yol):
+            os.remove(KOK + yol)
+        subprocess.run(["modprobe", "uvcvideo"], check=False)
+    else:
+        yaz(yol, "install uvcvideo /bin/false\n")
+        if subprocess.run(["modprobe", "-r", "uvcvideo"]).returncode:
+            print("Kamera kullanımda; engel yeniden başlatınca geçerli olur.")
+
+def guncelleme(ac):
+    n = "1" if ac else "0"
+    yaz("/etc/apt/apt.conf.d/21triloth",
+        'APT::Periodic::Update-Package-Lists "%s";\nAPT::Periodic::Unattended-Upgrade "%s";\n' % (n, n))
+
+def ilk():
+    ufw("default", "deny", "incoming")
+    ufw("default", "allow", "outgoing")
+    kdeconnect(True)
+    ufw("--force", "enable")
+    yaz("/var/lib/triloth/guvenlik-kuruldu", "")
+
+ISLER = {"ilk": ilk, "qr": qr,
+         "kamera-ac": lambda: kamera(True), "kamera-kapat": lambda: kamera(False),
+         "guncelleme-ac": lambda: guncelleme(True), "guncelleme-kapat": lambda: guncelleme(False),
+         "telefon-ac": lambda: kdeconnect(True), "telefon-kapat": lambda: kdeconnect(False)}
+if len(sys.argv) != 2 or sys.argv[1] not in ISLER:
+    sys.exit("Kullanım: triloth-yetkili " + "|".join(ISLER))
+ISLER[sys.argv[1]]()

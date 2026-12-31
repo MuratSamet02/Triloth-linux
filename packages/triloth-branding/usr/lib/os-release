@@ -1,0 +1,7 @@
+PRETTY_NAME="Triloth 4.5"
+NAME="Triloth"
+ID=debian
+VERSION_ID="13"
+VERSION="4.5 (trixie)"
+VERSION_CODENAME=trixie
+LOGO=triloth

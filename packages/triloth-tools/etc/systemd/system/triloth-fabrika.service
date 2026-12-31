@@ -1,0 +1,10 @@
+[Unit]
+Description=Triloth sıfırlama noktası
+ConditionKernelCommandLine=!boot=live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/triloth-anlik fabrika
+
+[Install]
+WantedBy=multi-user.target

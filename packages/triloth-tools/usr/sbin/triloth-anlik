@@ -1,0 +1,104 @@
+#!/usr/bin/python3
+"""Btrfs anlık görüntüleri: al | liste | geri-don [ad] | sifirla | fabrika"""
+import os, re, shutil, subprocess, sys, time
+
+UST = os.environ.get("TRILOTH_UST")
+SAKLA = 10
+
+def calistir(*a):
+    return subprocess.run(a, check=True, capture_output=True, text=True).stdout.strip()
+
+def bagla():
+    global UST
+    if UST:
+        return
+    if calistir("findmnt", "-no", "FSTYPE", "/") != "btrfs":
+        if sys.argv[1:2] in (["al"], ["fabrika"]):
+            sys.exit(0)  # btrfs değilse güncellemeyi engelleme
+        sys.exit("Bu sistem Btrfs değil.")
+    UST = "/run/triloth-btrfs"
+    os.makedirs(UST, exist_ok=True)
+    if not os.path.ismount(UST):
+        aygit = calistir("findmnt", "-nvo", "SOURCE", "/")
+        calistir("mount", "-o", "subvolid=5", aygit, UST)
+
+def liste():
+    d = UST + "/@snapshots"
+    return sorted(os.listdir(d)) if os.path.isdir(d) else []
+
+def kopyala(kaynak, hedef):
+    calistir("btrfs", "subvolume", "snapshot", kaynak, hedef)
+
+def al(etiket):
+    etiket = re.sub(r"[^A-Za-z0-9]", "", etiket)[:20] or "elle"
+    adlar = liste()
+    if etiket == "apt" and adlar:
+        yas = time.time() - time.mktime(time.strptime(adlar[-1][:15], "%Y%m%d-%H%M%S"))
+        if yas < 600:
+            return
+    os.makedirs(UST + "/@snapshots", exist_ok=True)
+    ad = time.strftime("%Y%m%d-%H%M%S") + "-" + etiket
+    if os.path.exists(UST + "/@snapshots/" + ad):
+        ad += "%09d" % (time.time_ns() % 10**9)
+    kopyala(UST + "/@", UST + "/@snapshots/" + ad)
+    for eski in liste()[:-SAKLA]:
+        calistir("btrfs", "subvolume", "delete", UST + "/@snapshots/" + eski)
+    print("Anlık görüntü:", ad)
+
+def yukle(kaynak):
+    if not os.path.isdir(kaynak):
+        sys.exit("Kaynak bulunamadı.")
+    yeni = UST + "/@yeni"
+    if os.path.exists(yeni):
+        calistir("btrfs", "subvolume", "delete", yeni)
+    kopyala(kaynak, yeni)
+    eski = UST + "/@eski-%s-%09d" % (time.strftime("%Y%m%d-%H%M%S"), time.time_ns() % 10**9)
+    os.rename(UST + "/@", eski)
+    try:
+        os.rename(yeni, UST + "/@")
+    except OSError:
+        os.rename(eski, UST + "/@")
+        raise
+    for ad in sorted(a for a in os.listdir(UST) if a.startswith("@eski-"))[:-1]:
+        subprocess.run(["btrfs", "subvolume", "delete", UST + "/" + ad])
+    print("Tamam. Bilgisayarı yeniden başlat.")
+
+def onayla(soru):
+    if input(soru + " Devam için EVET yaz: ") != "EVET":
+        sys.exit("İptal edildi.")
+
+def acik_goruntu():
+    try:
+        m = re.search(r"subvol=/?@snapshots/([\w-]+)", open("/proc/cmdline").read())
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+def main():
+    komut = sys.argv[1] if len(sys.argv) > 1 else "liste"
+    bagla()
+    if komut == "al":
+        al(sys.argv[2] if len(sys.argv) > 2 else "elle")
+    elif komut == "liste":
+        print("\n".join(liste()) or "Anlık görüntü yok.")
+    elif komut == "geri-don":
+        ad = sys.argv[2] if len(sys.argv) > 2 else acik_goruntu()
+        if not ad:
+            print("\n".join(liste()))
+            ad = input("Dönülecek adı yaz: ").strip()
+        if ad not in liste():
+            sys.exit("Böyle bir anlık görüntü yok.")
+        onayla("Sistem '%s' anına dönecek; kişisel dosyalar kalır." % ad)
+        yukle(UST + "/@snapshots/" + ad)
+    elif komut == "sifirla":
+        onayla("Sistem kurulum anına dönecek: sonradan kurulan programlar ve sistem ayarları silinir, "
+               "parola kurulumdaki olur. Kişisel dosyalar kalır.")
+        yukle(UST + "/@fabrika")
+    elif komut == "fabrika":
+        os.makedirs("/var/lib/triloth", exist_ok=True) if not os.environ.get("TRILOTH_UST") else None
+        if not os.path.isdir(UST + "/@fabrika"):
+            kopyala(UST + "/@", UST + "/@fabrika")
+    else:
+        sys.exit(__doc__)
+
+main()

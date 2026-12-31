@@ -1,0 +1,6 @@
+Package: triloth-tools
+Version: @VERSION@
+Architecture: all
+Maintainer: Triloth <noreply@triloth.invalid>
+Depends: python3, python3-gi, gir1.2-gtk-3.0
+Description: Triloth araçları

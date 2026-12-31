@@ -1,0 +1,90 @@
+#!/usr/bin/python3
+import subprocess, sys, time
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak, ayarlar
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+def sor(metin, evet_hayir=True):
+    d = Gtk.MessageDialog(text=metin, buttons=Gtk.ButtonsType.YES_NO if evet_hayir else Gtk.ButtonsType.OK)
+    c = d.run()
+    d.destroy()
+    return c == Gtk.ResponseType.YES
+
+def dosya_sec(baslik, kaydet=False):
+    d = Gtk.FileChooserDialog(title=baslik, action=Gtk.FileChooserAction.SAVE if kaydet else Gtk.FileChooserAction.OPEN)
+    d.add_button("İptal", Gtk.ResponseType.CANCEL)
+    d.add_button("Tamam", Gtk.ResponseType.OK)
+    if kaydet:
+        d.set_current_name("triloth-ayarlarim.tar.gz")
+        d.set_do_overwrite_confirmation(True)
+    yol = d.get_filename() if d.run() == Gtk.ResponseType.OK else None
+    d.destroy()
+    return yol
+
+def uygula(degistir):
+    """Plasma kapanırken ayarları ezmesin diye önce durdurulur, sonra oturum kapatılır."""
+    ayarlar.yedekle()
+    subprocess.run(["kquitapp6", "plasmashell"])
+    time.sleep(2)
+    degistir()
+    subprocess.Popen(["plasmashell"], start_new_session=True)
+    if sor("Tamam. Tüm değişiklikler için oturum yeniden açılmalı.\nŞimdi kapatılsın mı?"):
+        subprocess.run(["dbus-send", "--session", "--dest=org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logout"])
+
+def disa():
+    yol = dosya_sec("Ayarları kaydet", True)
+    if yol:
+        ayarlar.disa_aktar(yol)
+        sor("Kaydedildi.", False)
+
+def ice():
+    yol = dosya_sec("Ayar yedeği seç")
+    if yol and sor("Yalnızca güvendiğin kişiden gelen ayarları yükle: kısayollar program çalıştırabilir.\nDevam?"):
+        veriler = ayarlar.oku(yol)
+        uygula(lambda: ayarlar.yaz(veriler))
+
+def geri():
+    yol = ayarlar.son_yedek()
+    if not yol:
+        sor("Henüz yedek yok.", False)
+    elif sor("Son değişiklikten önceki ayarlara dönülsün mü?"):
+        veriler = ayarlar.oku(yol)
+        uygula(lambda: ayarlar.yaz(veriler))
+
+def varsayilan():
+    if sor("Görünüm Triloth varsayılanına dönecek. Mevcut ayarlar yedeklenir. Devam?"):
+        uygula(ayarlar.sifirla)
+
+def panel(betik):
+    subprocess.run(["dbus-send", "--session", "--dest=org.kde.plasmashell", "/PlasmaShell",
+                    "org.kde.PlasmaShell.evaluateScript", "string:panels().forEach(function(p){%s});" % betik])
+
+def kcm(ad):
+    return lambda: subprocess.Popen(["systemsettings", ad])
+
+win = Gtk.Window(title="Triloth Özelleştirme")
+win.set_default_size(560, 480)
+win.set_position(Gtk.WindowPosition.CENTER)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=18)
+win.add(box)
+for baslik, dugmeler in [
+        ("Görünüm", [("Düzen", lambda: subprocess.Popen(["triloth-gorunum", "1"])), ("Renk", kcm("kcm_colors")),
+                     ("Simge", kcm("kcm_icons")), ("Kısayollar", kcm("kcm_keys"))]),
+        ("Panel", [("Üste al", lambda: panel('p.location="top"')), ("Alta al", lambda: panel('p.location="bottom"')),
+                   ("Yüzen", lambda: panel("p.floating=true")), ("Sabit", lambda: panel("p.floating=false"))]),
+        ("Performans", [("Hafif mod aç", lambda: ortak.arka(lambda: subprocess.run(["triloth-hafif", "ac"]))),
+                        ("Hafif mod kapat", lambda: ortak.arka(lambda: subprocess.run(["triloth-hafif", "kapat"])))]),
+        ("Ayarlarım", [("Dışa aktar", disa), ("İçe aktar", ice)]),
+        ("Geri alma", [("Son yedeğe dön", geri), ("Varsayılana dön", varsayilan)])]:
+    box.pack_start(Gtk.Label(label=baslik, xalign=0), False, False, 0)
+    satir = Gtk.Box(spacing=8, homogeneous=True)
+    for ad, is_ in dugmeler:
+        b = Gtk.Button(label=ad)
+        b.connect("clicked", lambda _, f=is_: f())
+        satir.pack_start(b, True, True, 0)
+    box.pack_start(satir, False, False, 0)
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()

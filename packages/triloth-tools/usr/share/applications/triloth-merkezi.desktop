@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Triloth Merkezi
+Exec=/usr/local/bin/triloth-merkezi
+Icon=triloth
+Categories=System;Settings;

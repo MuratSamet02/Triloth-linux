@@ -1,0 +1,16 @@
+#!/bin/sh
+# Kurulum: Btrfs (@, @home), şifreleme ve hazırda bekletme seçenekleri
+set -e
+python3 - <<'PY'
+import yaml
+def degistir(ad, yeni):
+    yol = "/etc/calamares/modules/%s.conf" % ad
+    ayar = yaml.safe_load(open(yol)) or {}
+    ayar.update(yeni)
+    yaml.safe_dump(ayar, open(yol, "w"), sort_keys=False)
+degistir("partition", {"defaultFileSystemType": "btrfs", "availableFileSystemTypes": ["btrfs", "ext4"],
+                       "enableLuksAutomatedPartitioning": True,
+                       "userSwapChoices": ["none", "small", "suspend", "file"], "initialSwapChoice": "suspend"})
+degistir("mount", {"btrfsSubvolumes": [{"mountPoint": "/", "subvolume": "/@"},
+                                        {"mountPoint": "/home", "subvolume": "/@home"}]})
+PY

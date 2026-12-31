@@ -1,0 +1,72 @@
+#!/usr/bin/python3
+import os, re, subprocess, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+def out(*a):
+    try:
+        return subprocess.run(a, capture_output=True, text=True, timeout=15,
+                              env=dict(os.environ, LC_ALL="C")).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+def yetkili(komut, mesaj):
+    def is_():
+        r = subprocess.run(["pkexec", "/usr/sbin/triloth-yetkili", komut], capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(r.stderr.strip() or "Yetki verilmedi.")
+        return r.stdout.strip()
+    ortak.arka(is_, lambda cikti: bilgi(cikti or mesaj))
+
+def bilgi(metin):
+    d = Gtk.MessageDialog(text=metin, buttons=Gtk.ButtonsType.OK)
+    d.run()
+    d.destroy()
+
+def mikrofon(kapali):
+    for satir in out("pactl", "list", "short", "sources").splitlines():
+        ad = satir.split("\t")[1]
+        if not ad.endswith(".monitor"):
+            out("pactl", "set-source-mute", ad, "1" if kapali else "0")
+    bilgi("Mikrofon sessize alındı. Bazı programlar sesi yeniden açabilir." if kapali else "Mikrofon açıldı.")
+
+def kimler():
+    mik = re.findall(r'application\.name = "([^"]+)"', out("pactl", "list", "source-outputs"))
+    kam = set()
+    for pid in " ".join(out("fuser", d) for d in __import__("glob").glob("/dev/video*")).split():
+        try:
+            kam.add(open("/proc/%s/comm" % pid).read().strip())
+        except OSError:
+            pass
+    bilgi("Mikrofonu kullanan: %s\nKamerayı kullanan: %s" % (", ".join(set(mik)) or "yok", ", ".join(kam) or "görünen yok"))
+
+win = Gtk.Window(title="Triloth Gizlilik")
+win.set_default_size(520, 420)
+win.set_position(Gtk.WindowPosition.CENTER)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin=18)
+win.add(box)
+for baslik, dugmeler in [
+        ("Şu an", [("Mikrofon ve kamerayı kim kullanıyor?", kimler)]),
+        ("Mikrofon", [("Sessize al", lambda: mikrofon(True)), ("Aç", lambda: mikrofon(False))]),
+        ("Kamera (tüm sistem)", [("Engelle", lambda: yetkili("kamera-kapat", "Kamera engellendi.")),
+                                 ("İzin ver", lambda: yetkili("kamera-ac", "Kamera açıldı."))]),
+        ("Telefon bağlantısı portları", [("Aç", lambda: yetkili("telefon-ac", "Portlar açıldı.")),
+                                         ("Kapat", lambda: yetkili("telefon-kapat", "Portlar kapatıldı."))]),
+        ("Otomatik güvenlik güncellemeleri", [("Aç", lambda: yetkili("guncelleme-ac", "Açıldı.")),
+                                              ("Kapat", lambda: yetkili("guncelleme-kapat", "Kapatıldı."))]),
+        ("Diğer", [("Flatpak izinleri", lambda: subprocess.Popen(["systemsettings", "kcm_flatpak"])),
+                   ("Güvenlik duvarı", lambda: subprocess.Popen(["systemsettings", "kcm_firewall"]))])]:
+    box.pack_start(Gtk.Label(label=baslik, xalign=0), False, False, 0)
+    satir = Gtk.Box(spacing=8, homogeneous=True)
+    for ad, is_ in dugmeler:
+        b = Gtk.Button(label=ad)
+        b.connect("clicked", lambda _, f=is_: f())
+        satir.pack_start(b, True, True, 0)
+    box.pack_start(satir, False, False, 0)
+box.pack_start(Gtk.Label(label="Depodan (apt) kurulan programlar tek tek kısıtlanamaz."), False, False, 4)
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()

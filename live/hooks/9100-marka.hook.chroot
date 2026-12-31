@@ -1,0 +1,30 @@
+#!/bin/sh
+set -e
+LOGO=/usr/share/icons/hicolor/scalable/apps/triloth.svg
+WALL=/usr/share/backgrounds/triloth.svg
+rsvg-convert -w 1920 -h 1080 $WALL -o /usr/share/backgrounds/triloth.png
+rsvg-convert -w 128 -h 128 $LOGO -o /usr/share/plymouth/themes/spinner/watermark.png
+plymouth-set-default-theme spinner
+update-initramfs -u
+for f in /usr/share/applications/*install-debian*.desktop; do
+  [ -f "$f" ] && sed -i '/^Name/s/Debian/Triloth/g; s/^Icon=.*/Icon=triloth/' "$f"
+done
+gtk-update-icon-cache -f /usr/share/icons/hicolor
+rsvg-convert -w 256 -h 256 $LOGO -o /tmp/logo.png
+rsvg-convert -w 800 -h 450 $WALL -o /tmp/wall.png
+# Debian logolarini degistir
+find /usr/share/pixmaps /usr/share/icons -name '*debian*' \( -type f -o -type l \) | while read x; do
+  case "$x" in *.svg) rm "$x"; cp $LOGO "$x";; *.png) rm "$x"; cp /tmp/logo.png "$x";; esac
+done
+echo 'Triloth \n \l' > /etc/issue
+: > /etc/motd
+# kurulum ekrani
+B=/etc/calamares/branding
+cp -r $B/debian $B/triloth
+sed -i 's/^componentName:.*/componentName: triloth/; s/Debian GNU\/Linux/Triloth/g; s/Debian/Triloth/g; s|http[s]*://[^" ]*debian[^" ]*|https://github.com|g' $B/triloth/branding.desc
+find $B/triloth -name '*.png' | while read x; do
+  case "$x" in *logo*|*icon*) cp /tmp/logo.png "$x";; *) cp /tmp/wall.png "$x";; esac
+done
+find $B/triloth -name '*.svg' -exec cp $LOGO {} \;
+find $B/triloth -name '*.qml' -exec sed -i 's/Debian/Triloth/g' {} +
+sed -i 's/^branding:.*/branding: triloth/' /etc/calamares/settings.conf

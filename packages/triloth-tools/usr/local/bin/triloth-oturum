@@ -1,0 +1,9 @@
+#!/bin/sh
+[ -f "$HOME/.config/triloth-sessiz" ] || paplay /usr/share/sounds/triloth.wav &
+while [ -f "$HOME/.config/triloth-saat" ]; do
+  h=$(date +%-H)
+  if [ $h -ge 9 ] && [ $h -lt 17 ]; then w=gunduz; elif [ $h -ge 6 ] && [ $h -lt 20 ]; then w=aksam; else w=gece; fi
+  sleep 20
+  plasma-apply-wallpaperimage /usr/share/backgrounds/triloth-$w.png
+  sleep 600
+done

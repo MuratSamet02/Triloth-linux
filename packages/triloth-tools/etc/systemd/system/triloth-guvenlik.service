@@ -1,0 +1,11 @@
+[Unit]
+Description=Triloth güvenlik duvarı ilk ayarı
+After=ufw.service
+ConditionPathExists=!/var/lib/triloth/guvenlik-kuruldu
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/triloth-yetkili ilk
+
+[Install]
+WantedBy=multi-user.target

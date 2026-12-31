@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Triloth Görünüm
+Exec=/usr/local/bin/triloth-gorunum
+Icon=triloth
+Categories=Settings;

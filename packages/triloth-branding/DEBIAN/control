@@ -1,0 +1,6 @@
+Package: triloth-branding
+Version: @VERSION@
+Architecture: all
+Maintainer: Triloth <noreply@triloth.invalid>
+Depends: papirus-icon-theme, fonts-inter
+Description: Triloth görünümü

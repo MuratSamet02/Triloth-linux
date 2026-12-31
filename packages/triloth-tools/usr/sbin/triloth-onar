@@ -1,0 +1,25 @@
+#!/bin/sh
+# Açılış onarıcı: Triloth USB'sinden açıp çalıştır. Hiçbir bölümü biçimlendirmez.
+set -eu
+[ "$(id -u)" = 0 ] || { echo "sudo ile çalıştır."; exit 1; }
+lsblk -o NAME,SIZE,FSTYPE,LABEL
+printf 'Sistem bölümü (ör. /dev/sda2): '; read KOK
+[ -b "$KOK" ] || { echo "Bölüm yok."; exit 1; }
+M=/mnt/triloth-onar; mkdir -p $M
+if cryptsetup isLuks "$KOK"; then cryptsetup open "$KOK" triloth-onar; KOK=/dev/mapper/triloth-onar; fi
+temizle() { umount -R $M 2>/dev/null || true; [ -e /dev/mapper/triloth-onar ] && cryptsetup close triloth-onar || true; }
+trap temizle EXIT
+mount -o subvol=@ "$KOK" $M
+for d in dev proc sys run; do mount --rbind /$d $M/$d; mount --make-rslave $M/$d; done
+if [ -d /sys/firmware/efi ]; then
+  printf 'EFI bölümü (ör. /dev/sda1): '; read EFI
+  [ -b "$EFI" ] || { echo "Bölüm yok."; exit 1; }
+  mount "$EFI" $M/boot/efi
+  chroot $M grub-install --target=x86_64-efi --efi-directory=/boot/efi --uefi-secure-boot
+else
+  printf 'Disk (ör. /dev/sda): '; read DISK
+  [ -b "$DISK" ] || { echo "Disk yok."; exit 1; }
+  chroot $M grub-install "$DISK"
+fi
+chroot $M update-grub
+echo "Onarım bitti."

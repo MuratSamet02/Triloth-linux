@@ -1,0 +1,7 @@
+[General]
+AccentColor=124,58,237
+font=Inter,10,-1,5,400,0,0,0,0,0
+[Icons]
+Theme=Papirus-Dark
+[KDE]
+LookAndFeelPackage=org.kde.breezedark.desktop

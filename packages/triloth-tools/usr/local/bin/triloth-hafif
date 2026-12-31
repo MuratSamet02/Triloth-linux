@@ -1,0 +1,15 @@
+#!/bin/sh
+# Hafif mod: dosya dizinleme, bulanıklık ve animasyonlar. Kullanım: triloth-hafif ac|kapat|otomatik
+mod=${1:-otomatik}
+if [ "$mod" = otomatik ]; then
+  kb=$(awk '/^MemTotal/ {print $2}' "${TRILOTH_MEMINFO:-/proc/meminfo}")
+  [ "$kb" -lt 6291456 ] && mod=ac || exit 0
+fi
+case $mod in
+  ac) blur=false; hiz=0; balooctl6 disable ;;
+  kapat) blur=true; hiz=1; balooctl6 enable ;;
+  *) echo "ac|kapat|otomatik"; exit 1 ;;
+esac
+kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled $blur
+kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor $hiz
+dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure

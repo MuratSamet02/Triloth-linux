@@ -1,0 +1,223 @@
+#!/usr/bin/python3
+import sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from temizle import temizle
+import os, shutil, subprocess, sys, gi
+import sys
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+import threading
+
+HOME = os.path.expanduser("~")
+
+def say(text, question=False):
+    d = Gtk.MessageDialog(text=text, buttons=Gtk.ButtonsType.YES_NO if question else Gtk.ButtonsType.OK)
+    answer = d.run()
+    d.destroy()
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    return answer == Gtk.ResponseType.YES
+
+def out(*a):
+    try:
+        r = subprocess.run(a, capture_output=True, text=True, timeout=60)
+        return r.returncode, r.stdout
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+
+ALTERNATIVES = {"office": "LibreOffice (kurulu)", "photoshop": "GIMP (kurulu)", "premiere": "Kdenlive (Program mağazasından)",
+                "chrome": "Firefox (kurulu) veya Chromium", "itunes": "VLC (kurulu)",
+                "notepad": "Kate (kurulu)", "winrar": "Arşiv yöneticisi (kurulu)",
+                "vlc": "VLC (kurulu)", "obs": "OBS (kurulu)", "utorrent": "KTorrent (Program mağazasından)"}
+
+def exe(path):
+    name = os.path.basename(path).lower()
+    for key, alt in ALTERNATIVES.items():
+        if key in name:
+            say("Bunun yerine Linux'ta hazır seçenek var:\n%s" % alt)
+            break
+    if say("%s dosyası Wine ile çalıştırılsın mı?\nYalnızca güvendiğin dosyaları çalıştır." % os.path.basename(path), True):
+        if path.lower().endswith(".msi"):
+            subprocess.Popen(["wine", "msiexec", "/i", path])
+        else:
+            subprocess.Popen(["wine", path])
+
+def web():
+    d = Gtk.Dialog(title="Web uygulaması oluştur")
+    d.add_button("Oluştur", Gtk.ResponseType.OK)
+    name = Gtk.Entry(placeholder_text="Ad")
+    url = Gtk.Entry(placeholder_text="https://ornek.com")
+    for w in (name, url):
+        d.get_content_area().pack_start(w, False, False, 6)
+    d.show_all()
+    ok = d.run() == Gtk.ResponseType.OK
+    n, u = name.get_text().strip(), url.get_text().strip()
+    d.destroy()
+    if not ok:
+        return
+    if not n or not u.startswith("https://") or any(c in u for c in " \"'\\%$`"):
+        say("Ad yaz ve https:// ile başlayan geçerli bir adres gir.")
+        return
+    folder = HOME + "/.local/share/applications"
+    os.makedirs(folder, exist_ok=True)
+    safe = "".join(c for c in n if c.isalnum()) or "site"
+    with open("%s/web-%s.desktop" % (folder, safe), "w") as f:
+        f.write('[Desktop Entry]\nType=Application\nName=%s\nExec=firefox-esr --new-window "%s"\n'
+                'Icon=web-browser\nCategories=Network;\n' % (n.replace("\n", " "), u))
+    say("%s başlat menüsüne eklendi." % n)
+
+def move():
+    d = Gtk.FileChooserDialog(title="Windows'taki kullanıcı klasörünü seç",
+                              action=Gtk.FileChooserAction.SELECT_FOLDER)
+    d.add_button("Kopyala", Gtk.ResponseType.OK)
+    ok = d.run() == Gtk.ResponseType.OK
+    src = d.get_filename()
+    d.destroy()
+    if not ok or not src:
+        return
+    done = []
+    for folder in ("Documents", "Pictures", "Music", "Videos", "Desktop"):
+        if os.path.isdir(os.path.join(src, folder)):
+            target = os.path.join(HOME, "Windows-dosyalarim", folder)
+            done.append((os.path.join(src, folder), target, folder))
+    if not done:
+        say("Klasör bulunamadı.")
+        return
+    w = Gtk.Dialog(title="Kopyalanıyor")
+    w.add_button("İptal", Gtk.ResponseType.CANCEL)
+    bar = Gtk.ProgressBar(show_text=True)
+    w.get_content_area().add(bar)
+    iptal = []
+
+    def kopyala(a, b):
+        if iptal:
+            raise InterruptedError("İptal edildi")
+        return shutil.copy2(a, b)
+
+    def is_():
+        for a, b, _ in done:
+            shutil.copytree(a, b, dirs_exist_ok=True, copy_function=kopyala)
+
+    bitti = []
+    def calis():
+        try:
+            is_()
+            bitti.append("Kopyalandı: " + ", ".join(d[2] for d in done))
+        except Exception as e:
+            bitti.append("Kopyalama tamamlanmadı: %s" % str(e)[:300])
+    threading.Thread(target=calis, daemon=True).start()
+
+    def izle():
+        bar.pulse()
+        if bitti:
+            w.response(Gtk.ResponseType.OK)
+        return not bitti
+    GLib.timeout_add(150, izle)
+    w.show_all()
+    if w.run() != Gtk.ResponseType.OK:
+        iptal.append(True)
+    w.destroy()
+    say(bitti[0] if bitti else "İptal edildi.")
+
+def doctor():
+    checks = [("İnternet", out("nm-online", "-q", "-t", "5")[0] == 0),
+              ("Disk alanı (en az 2 GB)", shutil.disk_usage(HOME).free > 2 * 10**9),
+              ("Ses sistemi", out("pactl", "info")[0] == 0),
+              ("Paketler", out("dpkg", "--audit")[1].strip() == "")]
+    say("SİSTEM DOKTORU  Sağlık puanı: %d/100\n\n" % (100 * sum(ok for _, ok in checks) // len(checks)) + "\n".join("%s: %s" % (n, "İyi" if ok else "Sorun var") for n, ok in checks))
+
+def report():
+    path = HOME + "/Triloth-rapor.txt"
+    log = HOME + "/.cache/triloth/hata.log"
+    with open(path, "w") as f:
+        for title, cmd in [("Sistem", ["uname", "-a"]), ("Ekran", ["xrandr"]), ("Donanım", ["lspci"]),
+                           ("Hatalar", ["journalctl", "-b", "-p", "3", "--no-pager"])]:
+            f.write("== %s ==\n%s\n" % (title, out(*cmd)[1]))
+        if os.path.exists(log):
+            f.write("== Triloth ==\n" + open(log).read())
+    with open(path) as f:
+        metin = temizle(f.read(), os.environ.get("USER", ""), os.uname().nodename)
+    with open(path, "w") as f:
+        f.write(metin)
+    subprocess.Popen(["kate", path])
+    try:
+        depo = open("/usr/share/triloth/depo").read().strip()
+    except OSError:
+        depo = ""
+    if depo and say("Rapor hazırlandı: %s\nÖnce oku. Hiçbir şey kendiliğinden gönderilmez.\n"
+                    "Bildirim sayfası açılsın mı? (Dosyayı sen eklersin; sayfa herkese açıktır.)" % path, True):
+        subprocess.Popen(["xdg-open", "https://github.com/%s/issues/new" % depo])
+
+def ocr():
+    subprocess.run(["spectacle", "-b", "-r", "-n", "-o", "/tmp/triloth-ocr.png"])
+    text = out("tesseract", "/tmp/triloth-ocr.png", "-", "-l", "tur+eng")[1].strip()
+    if text:
+        subprocess.run(["wl-copy"], input=text, text=True)
+    say("Kopyalandı:\n\n" + text[:500] if text else "Yazı bulunamadı.")
+
+def qr():
+    import functools, http.server, secrets, socket, tempfile, threading, urllib.parse
+    d = Gtk.FileChooserDialog(title="Gönderilecek dosya")
+    d.add_button("Seç", Gtk.ResponseType.OK)
+    path = d.get_filename() if d.run() == Gtk.ResponseType.OK else None
+    d.destroy()
+    if not path:
+        return
+    root = tempfile.mkdtemp()
+    token = secrets.token_urlsafe(8)
+    os.mkdir(os.path.join(root, token))
+    os.symlink(path, os.path.join(root, token, os.path.basename(path)))
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def list_directory(self, _):
+            self.send_error(403)
+        def log_message(self, *a):
+            pass
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", 8765), functools.partial(Quiet, directory=root))
+    kapi = subprocess.Popen(["pkexec", "/usr/sbin/triloth-yetkili", "qr"], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, text=True)
+    if kapi.stdout.readline().strip() != "ACIK":
+        server.server_close()
+        say("Güvenlik duvarı portu açılamadı; paylaşım yapılmadı.")
+        return
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    probe.connect(("10.255.255.255", 1))
+    url = "http://%s:%d/%s/%s" % (probe.getsockname()[0], server.server_port, token,
+                                  urllib.parse.quote(os.path.basename(path)))
+    subprocess.run(["qrencode", "-s", "8", "-o", root + ".png", url])
+    w = Gtk.Dialog(title="Telefonla okut (aynı Wi-Fi). Kapatınca paylaşım biter.")
+    w.add_button("Kapat", Gtk.ResponseType.CLOSE)
+    w.get_content_area().add(Gtk.Image.new_from_file(root + ".png"))
+    w.show_all()
+    w.run()
+    w.destroy()
+    server.shutdown()
+    server.server_close()
+    kapi.stdin.close()
+    kapi.wait(30)
+
+def toggle(name, label):
+    path = HOME + "/.config/triloth-" + name
+    if os.path.exists(path):
+        os.remove(path)
+    else:
+        open(path, "w").close()
+    say(label + (" işareti açıldı." if os.path.exists(path) else " işareti kapatıldı.") + "\nSonraki oturumda geçerli.")
+
+def backup():
+    conf = "/etc/apt/apt.conf.d/80triloth-yedek"
+    if say("Güncellemelerden önce otomatik yedek açılsın mı?\nHayır: kapatılır.", True):
+        line = 'DPkg::Pre-Invoke {"timeshift --create --comments guncelleme || true";};\n'
+        subprocess.run(["pkexec", "tee", conf], input=line, text=True, capture_output=True)
+    else:
+        subprocess.run(["pkexec", "rm", "-f", conf])
+
+if __name__ == "__main__":
+    what = sys.argv[1] if len(sys.argv) > 1 else "doktor"
+    if what == "exe" and len(sys.argv) > 2:
+        exe(sys.argv[2])
+    else:
+        {"web": web, "tasi": move, "doktor": doctor, "rapor": report, "ocr": ocr, "qr": qr, "yedek": backup,
+         "saat": lambda: toggle("saat", "Saate göre duvar kâğıdı"),
+         "sessiz": lambda: toggle("sessiz", "Açılış sesini sustur")}.get(what, doctor)()

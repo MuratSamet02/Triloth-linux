@@ -1,0 +1,1 @@
+# Kurulum ve yeniden açılış elle denenince sürüm etiketini (ör. v4.2.0) ayrı satıra yaz.

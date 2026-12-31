@@ -1,0 +1,11 @@
+#!/bin/sh
+# İlk oturum: görünümü kurar ve karşılama ekranını açar
+[ -f "$HOME/.config/triloth-kuruldu" ] && exit 0
+sleep 8
+plasma-apply-lookandfeel -a org.kde.breezedark.desktop
+plasma-apply-colorscheme --accent-color '#7c3aed'
+/usr/local/bin/triloth-duzen orta || exit 1
+plasma-apply-wallpaperimage /usr/share/backgrounds/triloth.png
+/usr/local/bin/triloth-hafif otomatik
+touch "$HOME/.config/triloth-kuruldu"
+/usr/local/bin/triloth-gorunum

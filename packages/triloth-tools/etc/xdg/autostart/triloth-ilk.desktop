@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Triloth İlk Oturum
+Exec=/usr/local/bin/triloth-ilk
+Icon=triloth

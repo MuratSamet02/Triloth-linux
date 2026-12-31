@@ -1,0 +1,5 @@
+#!/bin/sh
+for x in boot/grub/*.cfg isolinux/*.cfg; do
+  [ -f "$x" ] && sed -i 's/Debian GNU\/Linux/Triloth/g; s/Live system/Triloth/g; s/Debian/Triloth/g' "$x"
+done
+true

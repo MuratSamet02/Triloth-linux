@@ -1,0 +1,5 @@
+[Default Applications]
+application/x-ms-dos-executable=triloth-exe.desktop
+application/x-msdownload=triloth-exe.desktop
+application/x-msi=triloth-exe.desktop
+application/vnd.microsoft.portable-executable=triloth-exe.desktop
