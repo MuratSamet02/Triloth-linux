@@ -49,14 +49,18 @@ except OSError:
 auto = Gtk.CheckButton(label="Güvenlik güncellemelerini otomatik kur", active=GUNCELLEME)
 undo = Gtk.Button(label="Önceki düzene dön")
 undo.connect("clicked", lambda _: ortak.arka(lambda: run("/usr/local/bin/triloth-duzen", "geri")))
+erisim = Gtk.Button(label="Erişilebilirlik ayarları")
+erisim.connect("clicked", lambda _: __import__("subprocess").Popen(["/usr/local/bin/triloth-erisim"]))
 pages = [
     page("Triloth'a hoş geldin", [Gtk.Image.new_from_pixbuf(loader.get_pixbuf()),
                                   Gtk.Label(label="Birkaç adımda sana göre ayarlayalım.")]),
     page("Masaüstü düzeni", layout + [undo]),
     page("Tema ve renk", theme + [Gtk.Separator()] + color),
     page("Efektler ve güncelleme", effects + [Gtk.Separator(), auto]),
-    page("Maskot turu", [Gtk.Label(label="Windows tuşu: başlat menüsü\nWindows + W: genel bakış\n"
-                                   "Windows + V: pano geçmişi\nTriloth Merkezi: tüm araçlar")]),
+    page("Maskot turu", [Gtk.Label(label="Windows tuşu: başlat menüsü\nWindows + W: genel bakış\nWindows + V: pano geçmişi\n"
+                                   "Triloth Merkezi: arama kutusuna ne istediğini yaz\nSorun olursa: Güvenlik > Sistem sağlığı\n"
+                                   "Yapay zekâ sen açana kadar kapalı"),
+                           erisim]),
 ]
 
 win = Gtk.Window(title="Triloth Görünüm 4.2")

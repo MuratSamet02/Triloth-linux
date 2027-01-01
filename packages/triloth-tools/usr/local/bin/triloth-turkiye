@@ -1,0 +1,51 @@
+#!/usr/bin/python3
+import os, shlex, subprocess, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from pencere import Gtk, bilgi, goster, terminal
+
+ac = lambda adres: lambda: subprocess.Popen(["xdg-open", adres])
+
+def kart():
+    def out(*a):
+        try:
+            return subprocess.run(a, capture_output=True, text=True, timeout=15).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return str(e)
+    bilgi("Okuyucular:\n%s\n\nKart:\n%s" % (out("opensc-tool", "-l") or "bulunamadı", out("opensc-tool", "-a") or "okunamadı"))
+
+def kur(baslik):
+    def is_():
+        d = Gtk.FileChooserDialog(title=baslik)
+        d.add_button("Seç", Gtk.ResponseType.OK)
+        yol = d.get_filename() if d.run() == Gtk.ResponseType.OK else None
+        d.destroy()
+        if not yol:
+            return
+        if not bilgi("%s\nBu dosyayı resmi siteden indirdiğinden emin misin? Kurulum sisteme tam erişir."
+                     % os.path.basename(yol), True):
+            return
+        if yol.endswith(".deb"):
+            terminal("sudo apt-get install " + shlex.quote(yol))
+        elif yol.endswith(".jar"):
+            subprocess.Popen(["java", "-jar", yol], cwd=os.path.dirname(yol))
+        else:
+            bilgi("Yalnızca .deb veya .jar dosyası desteklenir.")
+    return is_
+
+def klavye(varyant):
+    def is_():
+        for anahtar, deger in (("Use", "true"), ("LayoutList", "tr"), ("VariantList", varyant)):
+            subprocess.run(["kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", anahtar, deger])
+        subprocess.run(["dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig"])
+        bilgi("Klavye ayarlandı. Değişmezse oturumu kapatıp aç.")
+    return is_
+
+goster("Triloth Türkiye", [
+    ("E-imza", [("Okuyucu ve kartı denetle", kart), ("Kamu SM sitesi", ac("https://kamusm.bilgem.tubitak.gov.tr")),
+                ("İndirdiğim sürücüyü kur", kur("E-imza paketi (.deb)"))]),
+    ("UYAP ve Java", [("UYAP sitesi", ac("https://uyap.gov.tr")), ("İndirdiğim programı kur", kur("UYAP Editör (.deb veya .jar)"))]),
+    ("Siteleri dene", [("e-Devlet", ac("https://www.turkiye.gov.tr"))]),
+    ("Klavye", [("Türkçe Q", klavye("")), ("Türkçe F", klavye("f"))]),
+    ("Yardım", [("Çevrimdışı yardım", ac("file:///usr/share/triloth/yardim/index.html"))])],
+    "E-imza sürücüleri (AKİS dahil) Triloth ile dağıtılmaz; sertifika sağlayıcından indir.")

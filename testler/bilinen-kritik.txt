@@ -1,0 +1,1 @@
+# Açık kritik hataları satır satır yaz. Boş değilse yayın durur.

@@ -1,0 +1,41 @@
+#!/usr/bin/python3
+import sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak, saglik
+from pencere import Gtk, bilgi, terminal
+
+win = Gtk.Window(title="Triloth Sağlık")
+win.set_default_size(460, 380)
+win.set_position(Gtk.WindowPosition.CENTER)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=18)
+win.add(box)
+puan, liste = Gtk.Label(), Gtk.Label(xalign=0)
+onar, yenile = Gtk.Button(label="Onar"), Gtk.Button(label="Yeniden denetle")
+for x in (puan, liste, onar, yenile):
+    box.pack_start(x, False, False, 0)
+komutlar = []
+
+def goster(s):
+    deger, satirlar = s
+    puan.set_markup('<span size="xx-large" weight="bold">%d / 100</span>' % deger)
+    liste.set_text("\n".join("%s: %s" % (ad, "İyi" if iyi else "Sorun var") for ad, iyi, _ in satirlar))
+    komutlar[:] = [k for _, iyi, k in satirlar if not iyi]
+    onar.set_sensitive(bool(komutlar))
+    yenile.set_sensitive(True)
+
+def denetle(*_):
+    puan.set_text("Denetleniyor…")
+    onar.set_sensitive(False)
+    yenile.set_sensitive(False)
+    ortak.arka(saglik.denetle, goster)
+
+def onarim(_):
+    if bilgi("Şu komutlar çalıştırılacak:\n\n%s\n\nOnaylıyor musun?" % "\n".join(komutlar), True):
+        terminal("; ".join(komutlar))
+
+onar.connect("clicked", onarim)
+yenile.connect("clicked", denetle)
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+denetle()
+Gtk.main()

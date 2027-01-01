@@ -1,0 +1,60 @@
+#!/usr/bin/python3
+"""Kullanım: sudo triloth-surucu kur | cekirdek | geri-al"""
+import json, os, subprocess, sys
+sys.path.insert(0, "/usr/lib/triloth")
+from donanim import oneriler, geri_plani
+
+KAYIT = "/var/lib/triloth/surucu-geri.json"
+
+def out(*a):
+    try:
+        return subprocess.run(a, capture_output=True, text=True).stdout
+    except OSError:
+        return ""
+
+def paketler():
+    satirlar = out("dpkg-query", "-W", "-f", "${db:Status-Abbrev}\t${binary:Package}\t${Version}\n").splitlines()
+    return {p: v for d, p, v in (s.split("\t") for s in satirlar) if d.startswith("ii")}
+
+def kur(komut):
+    if os.path.exists(KAYIT):
+        sys.exit("Önceki sürücü işlemi kayıtlı. Önce 'geri-al' yap ya da %s dosyasını sil." % KAYIT)
+    subprocess.run(["/usr/sbin/triloth-anlik", "al", "surucu"])
+    once = paketler()
+    subprocess.run(["apt-get", "update"], check=True)
+    sonuc = subprocess.run(komut)
+    sil, don = geri_plani(once, paketler())
+    if sil or don:
+        os.makedirs(os.path.dirname(KAYIT), exist_ok=True)
+        with open(KAYIT, "w") as f:
+            json.dump({"sil": sil, "don": don}, f)
+    sys.exit(sonuc.returncode)
+
+def main():
+    if os.getuid():
+        sys.exit("sudo ile çalıştır.")
+    is_ = sys.argv[1] if len(sys.argv) > 1 else ""
+    if is_ == "kur":
+        paket, uyari = oneriler(out("lspci", "-nn"), out("nvidia-detect"))
+        print("\n".join(uyari))
+        if not paket:
+            sys.exit("Kurulacak sürücü bulunmadı.")
+        if "nvidia-driver" in paket and "enabled" in out("mokutil", "--sb-state"):
+            sys.exit("Secure Boot açık: NVIDIA modülü imzasız olduğu için yüklenmez. Kapatıp tekrar dene.")
+        kur(["apt-get", "install"] + paket)
+    elif is_ == "cekirdek":
+        kur(["apt-get", "install", "-t", "trixie-backports", "linux-image-amd64", "linux-headers-amd64"])
+    elif is_ == "geri-al":
+        if not os.path.exists(KAYIT):
+            sys.exit("Geri alınacak işlem yok.")
+        k = json.load(open(KAYIT))
+        calisan = os.uname().release
+        if any(calisan in p for p in k["sil"]):
+            sys.exit("Şu an yeni çekirdek çalışıyor. Açılış menüsünden eski çekirdeği seçip tekrar dene.")
+        komut = ["apt-get", "install", "--allow-downgrades"] + k["don"] + [p + "-" for p in k["sil"]]
+        if subprocess.run(komut).returncode == 0:
+            os.remove(KAYIT)
+    else:
+        sys.exit(__doc__)
+
+main()

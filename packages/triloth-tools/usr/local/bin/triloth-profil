@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+import sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from pencere import goster, terminal
+
+apt = lambda p: "sudo apt-get update && sudo apt-get install " + p
+flat = lambda p: "flatpak install flathub " + p
+goster("Triloth Profilleri", [
+    ("Oyun", [("Kur", lambda: terminal(apt("steam-devices mangohud gamemode") + " && " + flat(
+        "com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris")))]),
+    ("Okul", [("Kur", lambda: terminal(apt("gcompris-qt kgeography kalzium stellarium timekpr-next"))),
+              ("Süre sınırı", lambda: terminal("sudo timekpra"))]),
+    ("İş", [("Kur", lambda: terminal(apt("skanlite sane-airscan network-manager-openvpn wireguard-tools deja-dup")))])],
+    "Profiller istediğin zaman kurulur. Proton, Steam'in içinde gelir (Ayarlar > Uyumluluk).")

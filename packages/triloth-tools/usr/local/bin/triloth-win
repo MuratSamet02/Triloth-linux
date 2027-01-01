@@ -1,0 +1,29 @@
+#!/usr/bin/python3
+import os, subprocess, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak, windows
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+if len(sys.argv) < 2 or not os.path.isfile(sys.argv[1]):
+    ortak.hata_goster("Açılacak bir .exe veya .msi dosyası seç.")
+    sys.exit(1)
+exe = os.path.abspath(sys.argv[1])
+bulunan = windows.alternatif(exe)
+d = Gtk.MessageDialog(text=os.path.basename(exe))
+d.format_secondary_text(("%s için Linux'ta: %s\n\n" % bulunan if bulunan else "") +
+                        "Yalnızca güvendiğin dosyaları çalıştır. Yalıtılmış çalıştırma, programın kişisel "
+                        "klasörünü görmesini engeller; tam güvenlik sağlamaz.")
+d.add_button("Vazgeç", Gtk.ResponseType.CANCEL)
+d.add_button("Yalıtılmış çalıştır", Gtk.ResponseType.OK)
+d.add_button("Bottles kur", 1)
+cevap = d.run()
+d.destroy()
+if cevap == 1:
+    subprocess.Popen(["konsole", "-e", "flatpak", "install", "flathub", "com.usebottles.bottles"])
+elif cevap == Gtk.ResponseType.OK:
+    ad = "".join(c for c in os.path.basename(exe).rsplit(".", 1)[0] if c.isalnum()) or "program"
+    onek = os.path.expanduser("~/.local/share/triloth/wine/" + ad)
+    os.makedirs(onek, exist_ok=True)
+    subprocess.Popen(windows.yalitim_komutu(exe, onek, dict(os.environ)), start_new_session=True)

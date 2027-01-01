@@ -1,34 +1,7 @@
-<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Triloth Linux</title>
-<style>
-body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(circle at 50% 0,#6d28d9,#12062b 70%) fixed;color:#fff;text-align:center}
-main{max-width:640px;margin:auto;padding:48px 20px}
-h1{font-size:3rem;margin:8px}
-a.btn{display:inline-block;margin:20px;padding:14px 28px;background:#fff;color:#3b1a70;border-radius:12px;font-weight:700;text-decoration:none}
-li{margin:8px 0;text-align:left}
-</style>
-</head>
-<body>
-<main>
-<svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="34" fill="#a78bfa"/><ellipse cx="64" cy="64" rx="60" ry="16" fill="none" stroke="#fff" stroke-width="6" transform="rotate(-18 64 64)"/></svg>
-<h1>Triloth</h1>
-<p>Ücretsiz, özelleştirilebilir, Debian tabanlı Linux dağıtımı.</p>
-<a class="btn" id="indir" href="#">İndir</a>
-<ul>
-<li>Ortalı görev çubuğu ve mor tema</li>
-<li>Triloth Merkezi: bakım, ayarlar, sorun giderme</li>
-<li>Oyun, telefon bağlantısı ve yapay zekâ araçları</li>
-</ul>
-<p>64 bit bilgisayar gerekir.</p>
-</main>
-<script>
-var sahip = location.hostname.split('.')[0];
-var depo = location.pathname.split('/')[1] || 'triloth-linux';
-document.getElementById('indir').href = 'https://github.com/' + sahip + '/' + depo + '/releases/latest';
-</script>
-</body>
-</html>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Triloth Linux</title><link rel="stylesheet" href="stil.css"></head><body><main>
+<h1>🪐 Triloth</h1><p>Ücretsiz, reklamsız, Debian tabanlı masaüstü sistemi.</p>
+<p><a class="btn" id="indir" href="#">İndir</a></p>
+<ul><li>KDE Plasma, 4 farklı masaüstü düzeni</li><li>Btrfs anlık görüntüleriyle geri dönüş</li><li>Telemetri yok; yapay zekâ varsayılan kapalı</li><li>Windows'tan taşınma araçları</li></ul>
+<p>Gereken: 64 bit bilgisayar, en az 4 GB RAM.</p>
+<p><a href="belgeler.html">Belgeler</a> · <a id="hata" href="#">Hata bildir</a> · <a id="bagis" href="#" hidden>Bağış yap</a></p>
+</main><script src="site.js"></script></body></html>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Triloth Belgeleri</title><link rel="stylesheet" href="stil.css"></head><body><main>
+<h1>Belgeler</h1>
+<h2>İndirileni doğrula</h2><p>İndirme sayfasındaki <code>triloth.gpg</code>, <code>SHA256SUMS</code> ve <code>SHA256SUMS.asc</code> dosyalarını al:</p>
+<pre>gpg --import triloth.gpg
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum -c SHA256SUMS</pre>
+<p>ISO parçalıysa: <code>cat triloth.iso.part* &gt; triloth.iso</code></p>
+<h2>Kurulum</h2><p>Önce yedek al. ISO'yu USB'ye yaz, bilgisayarı USB'den aç, “Install Triloth”a tıkla. “Diski sil” tüm verileri siler.</p>
+<h2>Geri dönüş</h2><p>Açılış menüsünde “Triloth: önceki duruma dön”.</p>
+<p><a href="index.html">Ana sayfa</a></p></main></body></html>

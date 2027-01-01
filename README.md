@@ -34,3 +34,25 @@ Not: Ekran paylaşımı (krfb) güvenlik duvarında kapalıdır; gerekirse portu
 2. Ayarları dışa aktar, rengi değiştir, içe aktar.
 3. `zramctl` bir aygıt göstermeli; `balooctl6 status` kapalı olmalı (6 GB altı).
 Ölçüm sınırları `ci/olcum-sinir.json` içinde; ilk başarılı derlemeden sonra gerçek değerlere göre daraltılmalı.
+
+## Aşama 5 elle testi
+1. `dpkg --print-foreign-architectures` i386 göstermeli; 32 ve 64 bit birer .exe aç (yalıtılmış).
+2. Taşınma: Windows klasöründen dosya, yer imi, duvar kâğıdı; taşıma sırasında İptal.
+3. Wi-Fi: netsh ile dışa aktarılan XML'leri al, sonra sil.
+4. NTFS diski olan sanal makinede açılışta disk uyarısı görünmeli.
+
+## Aşama 6 elle testi
+1. E-imza okuyucusu ve kartla "denetle"; sağlayıcı sürücüsüyle bir imza at.
+2. UYAP Editör'ü kurup belge aç. e-Devlet ve kullandığın banka siteleriyle giriş dene.
+3. Klavye Q/F geçişi; çevrimdışı yardım ağ kapalıyken açılmalı.
+## Aşama 7 elle testi
+1. Sürücü kurucu: NVIDIA ve Broadcom'lu gerçek bilgisayarda kur, yeniden başlat, geri al.
+2. Yeni çekirdeği kur; menüden eski çekirdekle açıp geri al.
+3. Üç profili ayrı ayrı kur; oyun kolunu dene.
+
+## Aşama 8 elle testi
+1. Merkez'de "surucu", "yazici" ara.
+2. Sağlık ekranında bir sorun oluştur (ağı kapat), "Onar" komutları onay istemeli.
+3. Yapay zekâ ikisi de kapalı gelmeli; internet açılmadan uyarı çıkmalı.
+4. Büyük yazı, yüksek kontrast ve geri alma; ekran okuyucu.
+5. Site: Pages açıldıktan sonra indirme, belgeler, hata bildirimi bağlantıları.

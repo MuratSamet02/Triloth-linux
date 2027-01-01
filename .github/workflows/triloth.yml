@@ -28,6 +28,12 @@ jobs:
         run: python3 ci/test_guvenlik.py
       - name: Ayar testi
         run: python3 ci/test_ayarlar.py
+      - name: Windows gecis testi
+        run: python3 ci/test_windows.py
+      - name: Donanim testi
+        run: python3 ci/test_donanim.py
+      - name: Asama 8 testi
+        run: python3 ci/test_asama8.py
       - name: Yayin kosullari
         if: startsWith(github.ref, 'refs/tags/')
         env:
@@ -35,11 +41,14 @@ jobs:
         run: |
           test -n "$APT_GPG_KEY" || { echo "APT_GPG_KEY yok"; exit 1; }
           grep -qx "$GITHUB_REF_NAME" testler/kurulum-onayi.txt || { echo "Kurulum testi onaylanmadi"; exit 1; }
+          n=$(awk -v t="$GITHUB_REF_NAME" '$1 == t' testler/donanim-onayi.txt | wc -l)
+          [ "$n" -ge 5 ] || { echo "En az 5 gercek bilgisayar onayi gerekli ($n)"; exit 1; }
+          ! grep -qv -e '^#' -e '^ *$' testler/bilinen-kritik.txt || { echo "Bilinen kritik hata var"; exit 1; }
       - name: Derle
         env:
           APT_GPG_KEY: ${{ secrets.APT_GPG_KEY }}
           APT_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/apt
-        run: sh build.sh "4.5.$GITHUB_RUN_NUMBER"
+        run: sh build.sh "5.0.$GITHUB_RUN_NUMBER"
       - name: BIOS testi
         run: python3 ci/acilis_testi.py bios
       - name: UEFI testi
@@ -82,7 +91,7 @@ jobs:
           gpg --batch --yes --armor --detach-sign SHA256SUMS
           gh release create "$GITHUB_REF_NAME" triloth.iso* SHA256SUMS SHA256SUMS.asc apt/triloth.gpg paket-surumleri.txt \
             --repo "$GITHUB_REPOSITORY" --title "Triloth $GITHUB_REF_NAME"
-          mkdir -p ../site && cp -r apt ../site/ && cp ../web/index.html ../site/
+          mkdir -p ../site && cp -r apt ../site/ && cp ../web/* ../site/
       - if: startsWith(github.ref, 'refs/tags/')
         uses: actions/upload-pages-artifact@v4
         with:

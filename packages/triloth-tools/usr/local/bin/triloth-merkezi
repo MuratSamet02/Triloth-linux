@@ -21,16 +21,19 @@ flat = lambda n: term("flatpak install flathub " + n)
 kcm = lambda n: app("systemsettings", n)
 
 PAGES = {
-    "Görünüm": [("Özelleştirme ve yedek", app("/usr/local/bin/triloth-ayar")), ("Düzen, tema, efektler", app("/usr/local/bin/triloth-gorunum")), ("Duvar kâğıdı", kcm("kcm_wallpaper")),
+    "Görünüm": [("Erişilebilirlik", app("/usr/local/bin/triloth-erisim")), ("Özelleştirme ve yedek", app("/usr/local/bin/triloth-ayar")), ("Düzen, tema, efektler", app("/usr/local/bin/triloth-gorunum")), ("Duvar kâğıdı", kcm("kcm_wallpaper")),
                 ("Pencere döşeme ve efektler", kcm("kcm_kwin_effects")), ("Gece ışığı", kcm("kcm_nightlight"))],
-    "Programlar": [("Program mağazası", app("plasma-discover")), ("Web uygulaması", tool("web")),
+    "Programlar": [("Yapay zekâ (isteğe bağlı)", app("/usr/local/bin/triloth-yz")), ("Oyun, Okul, İş profilleri", app("/usr/local/bin/triloth-profil")), ("Program mağazası", app("plasma-discover")), ("Web uygulaması", tool("web")),
                    ("Steam", flat("com.valvesoftware.Steam")), ("Heroic", flat("com.heroicgameslauncher.hgl")),
-                   ("Lutris", flat("net.lutris.Lutris")), ("Yapay zekâ (yerel)", flat("com.jeffser.Alpaca")),
-                   ("Yapay zekâ (internet)", app("xdg-open", "https://duck.ai"))],
-    "Cihazlar": [("Telefonu bağla", app("kdeconnect-app")), ("Bluetooth", kcm("kcm_bluetooth")),
+                   ("Lutris", flat("net.lutris.Lutris")), ],
+    "Cihazlar": [("Sürücü kurucu", term("sudo /usr/sbin/triloth-surucu kur")),
+                 ("Yeni çekirdek (isteğe bağlı)", term("sudo /usr/sbin/triloth-surucu cekirdek")),
+                 ("Sürücüyü geri al", term("sudo /usr/sbin/triloth-surucu geri-al")),
+                 ("Telefonu bağla", app("kdeconnect-app")), ("Bluetooth", kcm("kcm_bluetooth")),
                  ("Yazıcı", kcm("kcm_printer_manager")), ("Güç modu", kcm("kcm_powerdevilprofilesconfig")),
                  ("Ekran paylaş", app("krfb")), ("Google Drive", app("dolphin", "gdrive:/"))],
-    "Geçiş": [("Windows dosyalarımı taşı", tool("tasi")), ("PDF düzenle", app("pdfarranger"))],
+    "Geçiş": [("E-imza, UYAP, klavye", app("/usr/local/bin/triloth-turkiye")), ("Windows'tan taşınma", app("/usr/local/bin/triloth-tasi")),
+              ("Disk önizleme", app("/usr/local/bin/triloth-disk")), ("Bottles", flat("com.usebottles.bottles")), ("PDF düzenle", app("pdfarranger"))],
     "Araçlar": [("Ekrandaki yazıyı kopyala", tool("ocr")), ("Kare kodla dosya gönder", tool("qr")),
                 ("Alarm ve hatırlatıcı", app("kalarm")), ("Kısayol oluşturucu", kcm("kcm_keys")),
                 ("Yinelenen dosyalar", term("fdupes -r $HOME")),
@@ -42,7 +45,7 @@ PAGES = {
     "Aile": [("Kullanıcı hesapları", kcm("kcm_users")), ("Süre sınırı", app("timekpra")),
              ("Program izinleri", kcm("kcm_flatpak")), ("Güncelleme öncesi yedek", tool("yedek"))],
     "Güvenlik": [("Gizlilik ve izinler", app("/usr/local/bin/triloth-gizlilik")),
-                 ("Sistem doktoru", tool("doktor")), ("Hata raporu", tool("rapor")),
+                 ("Sistem sağlığı ve onarım", app("/usr/local/bin/triloth-saglik")), ("Hata raporu", tool("rapor")),
                  ("Hepsini güncelle", term("sudo apt-get update && sudo apt-get full-upgrade; flatpak update")),
                  ("Anlık görüntü al", term("sudo /usr/sbin/triloth-anlik al elle")),
                  ("Geri dön", term("sudo /usr/sbin/triloth-anlik geri-don")),
@@ -52,21 +55,52 @@ PAGES = {
                  ("Güvenlik duvarı", kcm("kcm_firewall")), ("Şifre kasası", app("keepassxc")),
                  ("Virüs tarama", app("clamtk")), ("Temizlik", app("bleachbit"))],
 }
+sys.path.insert(0, "/usr/lib/triloth")
+from arama import bul
+
+def dugme(ad, is_):
+    b = Gtk.Button(label=ad, hexpand=True)
+    b.set_size_request(-1, 56)
+    b.connect("clicked", lambda _, a=is_: a())
+    return b
+
+def izgara(ogeler):
+    g = Gtk.Grid(row_spacing=10, column_spacing=10, margin=18, column_homogeneous=True, valign=Gtk.Align.START)
+    for i, (ad, is_) in enumerate(ogeler):
+        g.attach(dugme(ad, is_), i % 3, i // 3, 1, 1)
+    return g
+
 win = Gtk.Window(title="Triloth Merkezi")
-win.set_default_size(820, 600)
+win.set_default_size(860, 620)
 win.set_position(Gtk.WindowPosition.CENTER)
+kutu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+win.add(kutu)
+arama = Gtk.SearchEntry(placeholder_text="Ara: yazıcı, sürücü, yedek…", margin=10)
+kutu.pack_start(arama, False, False, 0)
 tabs = Gtk.Notebook()
-win.add(tabs)
+kutu.pack_start(tabs, True, True, 0)
 for title, items in PAGES.items():
-    grid = Gtk.Grid(row_spacing=10, column_spacing=10, margin=18, column_homogeneous=True)
-    for i, (label, action) in enumerate(items):
-        b = Gtk.Button(label=label, hexpand=True)
-        b.set_size_request(-1, 56)
-        b.connect("clicked", lambda _, a=action: a())
-        grid.attach(b, i % 3, i // 3, 1, 1)
-    tabs.append_page(grid, Gtk.Label(label=title))
+    tabs.append_page(izgara(items), Gtk.Label(label=title))
+sonuc = Gtk.ScrolledWindow(no_show_all=True)
+kutu.pack_start(sonuc, True, True, 0)
+
+def ara(_):
+    metin = arama.get_text().strip()
+    for c in sonuc.get_children():
+        sonuc.remove(c)
+    tabs.set_visible(not metin)
+    sonuc.set_visible(bool(metin))
+    if metin:
+        bulunan = [(ad, is_) for _, ad, is_ in bul(PAGES, metin)]
+        icerik = izgara(bulunan) if bulunan else Gtk.Label(label="Sonuç yok.")
+        sonuc.add(icerik)
+        sonuc.show()
+        sonuc.get_child().show_all()
+
+arama.connect("search-changed", ara)
 win.connect("destroy", Gtk.main_quit)
 win.show_all()
+arama.grab_focus()
 if len(sys.argv) > 1:
     tabs.set_current_page(int(sys.argv[1]))
 Gtk.main()

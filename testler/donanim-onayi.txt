@@ -1,0 +1,2 @@
+# Her satır: ETİKET bilgisayar açıklaması   (ör. v5.0.0 Intel eski dizüstü 4 GB)
+# Yayın için aynı etiketle en az 5 satır gerekir: Intel, AMD, NVIDIA, eski dizüstü, 4 GB.

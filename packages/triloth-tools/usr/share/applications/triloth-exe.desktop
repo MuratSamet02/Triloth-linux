@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Triloth Windows
-Exec=/usr/local/bin/triloth-arac exe %f
+Exec=/usr/local/bin/triloth-win %f
 Icon=triloth
 MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/vnd.microsoft.portable-executable;
 NoDisplay=true

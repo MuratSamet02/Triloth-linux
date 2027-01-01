@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+# Kurulumdan önce disk önizlemesi ve veri kaybı uyarısı. --canli: yalnızca Windows varsa göster.
+import json, subprocess, sys, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+
+veri = json.loads(subprocess.run(["lsblk", "-J", "-o", "NAME,SIZE,FSTYPE,LABEL"], capture_output=True, text=True).stdout)
+satirlar, windows = [], False
+def gez(d, girinti=""):
+    global windows
+    windows = windows or (d.get("fstype") or "").lower() in ("ntfs", "bitlocker")
+    satirlar.append("%s%s  %s  %s  %s" % (girinti, d["name"], d["size"], d.get("fstype") or "", d.get("label") or ""))
+    for c in d.get("children", []):
+        gez(c, girinti + "    ")
+for aygit in veri["blockdevices"]:
+    gez(aygit)
+if "--canli" in sys.argv and not windows:
+    sys.exit()
+d = Gtk.MessageDialog(text="Kurulumdan önce önemli dosyalarını yedekle", buttons=Gtk.ButtonsType.OK)
+d.format_secondary_text(("Bu bilgisayarda Windows diski görünüyor. Kurulumda 'Diski sil' seçersen Windows ve "
+                         "dosyaların silinir. BitLocker açıksa kurtarma anahtarını sakla.\n\n" if windows else "")
+                        + "\n".join(satirlar))
+d.run()

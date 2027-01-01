@@ -1,0 +1,104 @@
+#!/usr/bin/python3
+import glob, os, shutil, subprocess, sys, threading
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak, windows
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+
+HOME = os.path.expanduser("~")
+win = Gtk.Window(title="Windows'tan Taşınma")
+win.set_default_size(560, 420)
+win.set_position(Gtk.WindowPosition.CENTER)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=18)
+win.add(box)
+box.pack_start(Gtk.Label(label="Önce Dolphin'de Windows diskini aç, sonra kullanıcı klasörünü seç."), False, False, 0)
+sec = Gtk.FileChooserButton(title="Windows kullanıcı klasörü", action=Gtk.FileChooserAction.SELECT_FOLDER)
+box.pack_start(sec, False, False, 0)
+secim = {}
+for k, ad in [("dosya", "Dosyalar"), ("imler", "Chrome/Edge yer imleri"), ("posta", "Thunderbird e-postası"),
+              ("duvar", "Duvar kâğıdı")]:
+    secim[k] = Gtk.CheckButton(label=ad, active=True)
+    box.pack_start(secim[k], False, False, 0)
+cubuk = Gtk.ProgressBar(show_text=True)
+basla, dur, wifi = Gtk.Button(label="Taşı"), Gtk.Button(label="İptal"), Gtk.Button(label="Wi-Fi ağlarını al")
+for x in (cubuk, basla, dur, wifi):
+    box.pack_start(x, False, False, 0)
+dur.set_sensitive(False)
+iptal = threading.Event()
+
+def bilgi(metin):
+    d = Gtk.MessageDialog(text=metin, buttons=Gtk.ButtonsType.OK)
+    d.run()
+    d.destroy()
+
+def calis(kaynak, istenen):
+    sonuc = []
+    if istenen["dosya"]:
+        n, atlanan, hatali = windows.kopyala(
+            kaynak, HOME + "/Windows-dosyalarim",
+            lambda o: GLib.idle_add(cubuk.set_fraction, o), iptal.is_set)
+        sonuc.append("Dosya: %d kopyalandı, %d atlandı, %d hata" % (n, len(atlanan), len(hatali)))
+    if istenen["imler"] and not iptal.is_set():
+        n = windows.yer_imleri(kaynak, HOME + "/windows-yer-imleri.html")
+        sonuc.append("Yer imi: %d (Firefox > Yer imleri > HTML'den içe aktar)" % n)
+    if istenen["posta"] and not iptal.is_set():
+        eski, yeni = os.path.join(kaynak, "AppData/Roaming/Thunderbird"), HOME + "/.thunderbird"
+        if os.path.isdir(eski) and not os.path.exists(yeni):
+            shutil.copytree(eski, yeni)
+            sonuc.append("E-posta: Thunderbird profili taşındı")
+        else:
+            sonuc.append("E-posta: taşınmadı (profil yok ya da burada zaten var). Outlook desteklenmiyor.")
+    if istenen["duvar"] and not iptal.is_set():
+        eski = os.path.join(kaynak, "AppData/Roaming/Microsoft/Windows/Themes/TranscodedWallpaper")
+        if os.path.isfile(eski):
+            hedef = HOME + "/windows-duvar-kagidi.jpg"
+            shutil.copyfile(eski, hedef)
+            subprocess.run(["plasma-apply-wallpaperimage", hedef])
+            sonuc.append("Duvar kâğıdı uygulandı")
+    return ("İptal edildi.\n" if iptal.is_set() else "") + "\n".join(sonuc)
+
+def tasi(_):
+    kaynak = sec.get_filename()
+    if not kaynak:
+        return bilgi("Önce klasörü seç.")
+    iptal.clear()
+    basla.set_sensitive(False)
+    dur.set_sensitive(True)
+    istenen = {k: v.get_active() for k, v in secim.items()}
+
+    def bitti(metin):
+        basla.set_sensitive(True)
+        dur.set_sensitive(False)
+        bilgi(metin or "Bir şey seçilmedi.")
+    def guvenli():
+        try:
+            return calis(kaynak, istenen)
+        except Exception as e:
+            return "Taşıma yarıda kaldı: %s" % str(e)[:300]
+    ortak.arka(guvenli, bitti)
+
+def wifi_al(_):
+    d = Gtk.FileChooserDialog(title="Wi-Fi XML klasörü", action=Gtk.FileChooserAction.SELECT_FOLDER)
+    d.add_button("Seç", Gtk.ResponseType.OK)
+    bilgi('Windows\'ta yönetici komut satırında şunu çalıştır (klasör önceden olmalı):\n'
+          'netsh wlan export profile key=clear folder=C:\\wifi\nBu dosyalarda parolalar açık yazılıdır; sonra sil.')
+    yol = d.get_filename() if d.run() == Gtk.ResponseType.OK else None
+    d.destroy()
+    if not yol:
+        return
+    n = 0
+    for dosya in glob.glob(glob.escape(yol) + "/*.xml"):
+        ag = windows.wifi_oku(dosya)
+        if ag and not subprocess.run(["nmcli", "connection", "add", "type", "wifi", "con-name", ag[0], "ssid", ag[0],
+                                      "wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", ag[1]],
+                                     capture_output=True).returncode:
+            n += 1
+    bilgi("%d ağ eklendi. XML dosyalarını sil." % n)
+
+basla.connect("clicked", tasi)
+dur.connect("clicked", lambda _: iptal.set())
+wifi.connect("clicked", wifi_al)
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()

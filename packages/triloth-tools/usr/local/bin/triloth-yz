@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+import subprocess, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak, yz
+from pencere import Gtk, bilgi, terminal
+
+ayar = yz.oku()
+win = Gtk.Window(title="Triloth Yapay Zekâ")
+win.set_default_size(460, 300)
+win.set_position(Gtk.WindowPosition.CENTER)
+box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=18)
+win.add(box)
+secim = {k: Gtk.CheckButton(label=a, active=ayar[k]) for k, a in
+         (("yerel", "Bilgisayarda çalışan yapay zekâ"), ("internet", "İnternetteki yapay zekâ"))}
+
+def kaydet(_):
+    yz.yaz({k: v.get_active() for k, v in secim.items()})
+    ac_yerel.set_sensitive(secim["yerel"].get_active())
+    ac_net.set_sensitive(secim["internet"].get_active())
+
+def yerel(_):
+    if yz.az_bellek() and not bilgi("Bellek 6 GB'tan az: yerel model çok yavaş olabilir ya da sistem donabilir. Devam?", True):
+        return
+    terminal("flatpak info com.jeffser.Alpaca >/dev/null 2>&1 || flatpak install flathub com.jeffser.Alpaca; "
+             "flatpak run com.jeffser.Alpaca")
+
+def internet(_):
+    if bilgi("Yazdığın her şey internete, duck.ai hizmetine gider. Parola ve kişisel bilgi yazma. Açılsın mı?", True):
+        subprocess.Popen(["xdg-open", "https://duck.ai"])
+
+ac_yerel, ac_net = Gtk.Button(label="Yerel yapay zekâyı aç"), Gtk.Button(label="İnternet yapay zekâsını aç")
+for x in (secim["yerel"], ac_yerel, secim["internet"], ac_net):
+    box.pack_start(x, False, False, 0)
+box.pack_start(Gtk.Label(label="Triloth, yapay zekâ yanıtındaki hiçbir komutu kendisi çalıştırmaz.", wrap=True), False, False, 6)
+for k in secim:
+    secim[k].connect("toggled", kaydet)
+ac_yerel.connect("clicked", yerel)
+ac_net.connect("clicked", internet)
+ac_yerel.set_sensitive(ayar["yerel"])
+ac_net.set_sensitive(ayar["internet"])
+win.connect("destroy", Gtk.main_quit)
+win.show_all()
+Gtk.main()

@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=Triloth Disk Uyarısı
+Exec=sh -c "grep -q boot=live /proc/cmdline && exec /usr/local/bin/triloth-disk --canli"

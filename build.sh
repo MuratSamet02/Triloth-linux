@@ -37,6 +37,9 @@ if [ -n "${APT_GPG_KEY:-}" ]; then
   printf 'Types: deb\nURIs: %s\nSuites: ./\nSigned-By: /usr/share/keyrings/triloth.gpg\n' "$APT_URL" > $I/etc/apt/sources.list.d/triloth.sources
   gpg --batch --export > "$O/apt/triloth.gpg"
 fi
-lb build 2>&1 | tee "$O/derleme.log" | tail -n 40
+# lb hata verirse betik de hata versin (tee çıkış kodunu yutmasın)
+rm -f /root/lb-hata
+{ lb build 2>&1 || touch /root/lb-hata; } | tee "$O/derleme.log" | tail -n 120
+[ ! -e /root/lb-hata ] || { grep -n -B3 "^E:" "$O/derleme.log" | tail -n 40; exit 1; }
 ls ./*.iso
 cp ./*.iso "$O/triloth.iso"

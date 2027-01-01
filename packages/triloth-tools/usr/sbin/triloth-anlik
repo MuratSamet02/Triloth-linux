@@ -12,7 +12,12 @@ def bagla():
     global UST
     if UST:
         return
-    if calistir("findmnt", "-no", "FSTYPE", "/") != "btrfs":
+    sonuc = subprocess.run(["findmnt", "-no", "FSTYPE", "/"], capture_output=True, text=True)
+    if sonuc.returncode and not os.path.isdir("/run/systemd/system"):
+        sys.exit(0)  # derleme ya da chroot ortamı: yapılacak bir şey yok
+    if sonuc.returncode:
+        sys.exit("Dosya sistemi okunamadı; güncelleme durduruldu.")
+    if sonuc.stdout.strip() != "btrfs":
         if sys.argv[1:2] in (["al"], ["fabrika"]):
             sys.exit(0)  # btrfs değilse güncellemeyi engelleme
         sys.exit("Bu sistem Btrfs değil.")

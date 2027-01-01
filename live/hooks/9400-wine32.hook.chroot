@@ -1,0 +1,6 @@
+#!/bin/sh
+# 32 bit Windows programları için; kurulamazsa derleme durur
+set -e
+dpkg --add-architecture i386
+apt-get update
+apt-get install -y wine32:i386

@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+import os, subprocess, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from pencere import goster, bilgi
+
+ONCEKI = os.path.expanduser("~/.config/triloth-onceki-renk")
+
+def run(*a):
+    return subprocess.run(a, capture_output=True, text=True).stdout.strip()
+
+def yazi(boyut):
+    for anahtar in ("font", "menuFont", "toolBarFont"):
+        run("kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", anahtar,
+            "Inter,%d,-1,5,400,0,0,0,0,0" % boyut)
+    bilgi("Yazı boyutu ayarlandı. Açık programları yeniden başlat.")
+
+def kontrast(ac):
+    simdiki = run("kreadconfig6", "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme")
+    if ac:
+        if simdiki != "TrilothKontrast":
+            with open(ONCEKI, "w") as f:
+                f.write(simdiki or "BreezeDark")
+        run("plasma-apply-colorscheme", "TrilothKontrast")
+    else:
+        try:
+            eski = open(ONCEKI).read().strip()
+        except OSError:
+            eski = "BreezeDark"
+        run("plasma-apply-colorscheme", eski)
+
+goster("Triloth Erişilebilirlik", [
+    ("Yazı", [("Büyük", lambda: yazi(13)), ("Çok büyük", lambda: yazi(16)), ("Normal", lambda: yazi(10))]),
+    ("Karşıtlık", [("Yüksek kontrast", lambda: kontrast(True)), ("Önceki renkler", lambda: kontrast(False))]),
+    ("Ekran okuyucu", [("Başlat", lambda: subprocess.Popen(["orca", "--replace"])),
+                       ("Durdur", lambda: run("pkill", "-x", "orca"))]),
+], "Büyüteç: Windows tuşu ve + / - ile yakınlaştır.")

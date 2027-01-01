@@ -39,7 +39,8 @@ if TUR:
     subprocess.run(["pkill", "-f", "triloth-gorunum"])
     isler = [("gorunum-%d" % n, ["triloth-gorunum", str(n)]) for n in (0, 1, 2, 3)]
     isler += [("merkez-%d" % n, ["triloth-merkezi", str(n)]) for n in range(7)]
-    isler += [("gizlilik", ["triloth-gizlilik"]), ("ayar", ["triloth-ayar"])]
+    isler += [("gizlilik", ["triloth-gizlilik"]), ("ayar", ["triloth-ayar"]), ("tasi", ["triloth-tasi"]), ("turkiye", ["triloth-turkiye"]), ("profil", ["triloth-profil"]), ("saglik", ["triloth-saglik"]), ("yz", ["triloth-yz"]),
+              ("erisim", ["triloth-erisim"])]
     isler += [(c, [c]) for c in ("dolphin", "systemsettings", "plasma-discover")]
     for ad, cmd in isler:
         p = kullanici(cmd); time.sleep(20)
