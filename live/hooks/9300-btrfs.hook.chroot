@@ -5,7 +5,13 @@ python3 - <<'PY'
 import yaml
 def degistir(ad, yeni):
     yol = "/etc/calamares/modules/%s.conf" % ad
-    ayar = yaml.safe_load(open(yol)) or {}
+    try:
+        ayar = yaml.safe_load(open(yol)) or {}
+    except FileNotFoundError:
+        # Debian partition.conf dosyasını getirmiyor
+        if ad != "partition":
+            raise
+        ayar = {}
     ayar.update(yeni)
     yaml.safe_dump(ayar, open(yol, "w"), sort_keys=False)
 degistir("partition", {"defaultFileSystemType": "btrfs", "availableFileSystemTypes": ["btrfs", "ext4"],
