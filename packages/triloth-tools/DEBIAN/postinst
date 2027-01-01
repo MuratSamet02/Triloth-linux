@@ -6,3 +6,8 @@ ln -sf ../triloth-guvenlik.service /etc/systemd/system/multi-user.target.wants/t
 # guncellemeyi clamav-freshclam servisi yapar; "once" birimi onunla cakisip hata veriyor
 ln -sf /dev/null /etc/systemd/system/clamav-freshclam-once.service
 ln -sf /dev/null /etc/systemd/system/clamav-freshclam-once.timer
+# canli oturumda gereksiz servisler RAM harcamasin; kurulu sistemde calisir
+for b in system/timekpr.service 'user/app-timekpr\x2dclient@autostart.service' user/app-org.kde.discover.notifier@autostart.service; do
+  mkdir -p "/etc/systemd/$b.d"
+  printf '[Unit]\nConditionKernelCommandLine=!boot=live\n' > "/etc/systemd/$b.d/10-triloth-canli.conf"
+done
