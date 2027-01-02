@@ -1,0 +1,237 @@
+# BETA: makine çevirisi
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Yeni"
+msgstr "Nouveau"
+
+msgid "Görünüm"
+msgstr "Apparence"
+
+msgid "Programlar"
+msgstr "Applications"
+
+msgid "Cihazlar"
+msgstr "Appareils"
+
+msgid "Geçiş"
+msgstr "Migration"
+
+msgid "Araçlar"
+msgstr "Outils"
+
+msgid "Aile"
+msgstr "Famille"
+
+msgid "Güvenlik"
+msgstr "Sécurité"
+
+msgid "Triloth Merkezi"
+msgstr "Centre Triloth"
+
+msgid "Triloth Yedek"
+msgstr "Sauvegarde Triloth"
+
+msgid "Triloth Gizlilik"
+msgstr "Confidentialité"
+
+msgid "Şifreli yedek"
+msgstr "Sauvegarde chiffrée"
+
+msgid "Güncelleme ve geri dönüş"
+msgstr "Mise à jour et retour"
+
+msgid "Gizlilik karnesi"
+msgstr "Bilan de confidentialité"
+
+msgid "Telefon, uzak yardım, Android"
+msgstr "Téléphone, aide à distance, Android"
+
+msgid "Performans ve oyun"
+msgstr "Performances et jeux"
+
+msgid "Yeni bilgisayara aktar"
+msgstr "Transférer vers un autre PC"
+
+msgid "Ara: yazıcı, sürücü, yedek…"
+msgstr "Rechercher : imprimante, pilote…"
+
+msgid "Sonuç yok."
+msgstr "Aucun résultat."
+
+msgid "Aç"
+msgstr "Activer"
+
+msgid "Kapat"
+msgstr "Désactiver"
+
+msgid "Tamam"
+msgstr "OK"
+
+msgid "Seç"
+msgstr "Choisir"
+
+msgid "İptal"
+msgstr "Annuler"
+
+msgid "Geri"
+msgstr "Retour"
+
+msgid "İleri"
+msgstr "Suivant"
+
+msgid "Uygula"
+msgstr "Appliquer"
+
+msgid "Depo"
+msgstr "Dépôt"
+
+msgid "Yedek"
+msgstr "Sauvegarde"
+
+msgid "Ayarla"
+msgstr "Configurer"
+
+msgid "Şimdi yedekle"
+msgstr "Sauvegarder"
+
+msgid "Doğrula"
+msgstr "Vérifier"
+
+msgid "Yedekleri listele"
+msgstr "Lister"
+
+msgid "Geri yükleme"
+msgstr "Restauration"
+
+msgid "Dosya geri yükle"
+msgstr "Restaurer un fichier"
+
+msgid "Günlük zamanlama"
+msgstr "Planification quotidienne"
+
+msgid "Güncelleme"
+msgstr "Mise à jour"
+
+msgid "Güncelle"
+msgstr "Mettre à jour"
+
+msgid "Anlık görüntü"
+msgstr "Instantané"
+
+msgid "Şimdi al"
+msgstr "Créer"
+
+msgid "Seç ve geri dön"
+msgstr "Choisir et revenir"
+
+msgid "Sonraki Debian sürümü"
+msgstr "Prochaine version Debian"
+
+msgid "Yükselt"
+msgstr "Mettre à niveau"
+
+msgid "Telefon"
+msgstr "Téléphone"
+
+msgid "Kare kodla bağla"
+msgstr "Connexion par QR"
+
+msgid "Uzaktan yardım"
+msgstr "Aide à distance"
+
+msgid "Başlat"
+msgstr "Démarrer"
+
+msgid "Bağlantıyı kes"
+msgstr "Déconnecter"
+
+msgid "Android (isteğe bağlı)"
+msgstr "Android (facultatif)"
+
+msgid "Kur"
+msgstr "Installer"
+
+msgid "Kaldır"
+msgstr "Supprimer"
+
+msgid "Oyun modu"
+msgstr "Mode jeu"
+
+msgid "Ölçüm"
+msgstr "Mesure"
+
+msgid "Açılış ve bellek ölç"
+msgstr "Mesurer démarrage et mémoire"
+
+msgid "Kare hızı ölç"
+msgstr "Mesurer les FPS"
+
+msgid "Dışa aktar"
+msgstr "Exporter"
+
+msgid "İçe aktar"
+msgstr "Importer"
+
+msgid "Bu bilgisayarda"
+msgstr "Sur ce PC"
+
+msgid "Yeni bilgisayarda"
+msgstr "Sur le nouveau PC"
+
+msgid "Ağı kes"
+msgstr "Bloquer le réseau"
+
+msgid "Dosyayı kes"
+msgstr "Bloquer les fichiers"
+
+msgid "Aygıtı kes"
+msgstr "Bloquer les appareils"
+
+msgid "Sesi kes"
+msgstr "Bloquer le son"
+
+msgid "Sıfırla"
+msgstr "Réinitialiser"
+
+msgid "Şu an"
+msgstr "En ce moment"
+
+msgid "Mikrofon"
+msgstr "Microphone"
+
+msgid "Sessize al"
+msgstr "Couper"
+
+msgid "Engelle"
+msgstr "Bloquer"
+
+msgid "İzin ver"
+msgstr "Autoriser"
+
+msgid "Güvenlik duvarı"
+msgstr "Pare-feu"
+
+msgid "Program mağazası"
+msgstr "Logithèque"
+
+msgid "Sürücü kurucu"
+msgstr "Pilotes"
+
+msgid "Yazıcı"
+msgstr "Imprimante"
+
+msgid "Temizlik"
+msgstr "Nettoyage"
+
+msgid "Virüs tarama"
+msgstr "Analyse antivirus"
+
+msgid "Şifre kasası"
+msgstr "Coffre de mots de passe"
+
+msgid "Duvar kâğıdı"
+msgstr "Fond d’écran"
+
+msgid "Erişilebilirlik"
+msgstr "Accessibilité"

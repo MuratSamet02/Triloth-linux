@@ -20,13 +20,13 @@ def kdeconnect(ac):
             kural = ["allow", "from", ag, "to", "any", "port", "1714:1764", "proto", proto]
             ufw(*(kural if ac else ["delete"] + kural))
 
-def qr():
-    kurallar = [["allow", "from", ag, "to", "any", "port", QR_PORT, "proto", "tcp"] for ag in YEREL]
+def qr(port=QR_PORT, sure=600):
+    kurallar = [["allow", "from", ag, "to", "any", "port", port, "proto", "tcp"] for ag in YEREL]
     try:
         for k in kurallar:
             ufw(*k)
         print("ACIK", flush=True)
-        select.select([sys.stdin], [], [], 600)  # pencere kapanınca ya da 10 dakikada biter
+        select.select([sys.stdin], [], [], sure)  # girdi kapanınca ya da süre dolunca biter
     finally:
         for k in kurallar:
             ufw("delete", *k)
@@ -54,7 +54,7 @@ def ilk():
     ufw("--force", "enable")
     yaz("/var/lib/triloth/guvenlik-kuruldu", "")
 
-ISLER = {"ilk": ilk, "qr": qr,
+ISLER = {"ilk": ilk, "qr": qr, "uzak": lambda: qr("5900", 1800),
          "kamera-ac": lambda: kamera(True), "kamera-kapat": lambda: kamera(False),
          "guncelleme-ac": lambda: guncelleme(True), "guncelleme-kapat": lambda: guncelleme(False),
          "telefon-ac": lambda: kdeconnect(True), "telefon-kapat": lambda: kdeconnect(False)}

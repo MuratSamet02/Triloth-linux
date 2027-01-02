@@ -11,7 +11,7 @@
 ## Test
 - Her `main` yüklemesi: paket doğrulama, BIOS, UEFI, Secure Boot açılışı. Hepsi geçerse `triloth-test-iso` çıkar.
 - Elle (VirtualBox, boş sanal disk): kur, yeniden başlat, giriş yap; `cat /etc/os-release`, Görünüm > düzen değiştir ve geri al.
-- Geçtiyse etiketi `testler/kurulum-onayi.txt` dosyasına ekle, sonra Releases'ten aynı etiketle yayın başlat.
+- Geçtiyse etiketi `testler/kurulum-onayi.txt` dosyasına ekle, sonra Codespaces'te `git tag v6.0.0 && git push origin v6.0.0` çalıştır (Releases sayfasından yayın açma).
 
 ## Aşama 2 elle testi (VirtualBox, boş 40 GB sanal disk)
 1. "Diski sil" ile kur; şifrelemeli ve şifresiz ayrı ayrı dene.
@@ -56,3 +56,7 @@ Not: Ekran paylaşımı (krfb) güvenlik duvarında kapalıdır; gerekirse portu
 3. Yapay zekâ ikisi de kapalı gelmeli; internet açılmadan uyarı çıkmalı.
 4. Büyük yazı, yüksek kontrast ve geri alma; ekran okuyucu.
 5. Site: Pages açıldıktan sonra indirme, belgeler, hata bildirimi bağlantıları.
+
+## ARM64 (deneysel, yayınlanmaz)
+`ARCH=arm64 sh build.sh 6.0.0` (ARM64 Debian trixie üzerinde). Yalnızca UEFI açılışlı cihazlar hedeflenir; doğrulanmış cihaz yok.
+Çalışmayanlar: Wine/Windows programları, x86 programlar, Steam/Proton, NVIDIA sürücü kurucu.

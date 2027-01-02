@@ -1,7 +1,7 @@
-PRETTY_NAME="Triloth 5.0"
+PRETTY_NAME="Triloth 6.0"
 NAME="Triloth"
 ID=debian
 VERSION_ID="13"
-VERSION="5.0 (trixie)"
+VERSION="6.0 (trixie)"
 VERSION_CODENAME=trixie
 LOGO=triloth

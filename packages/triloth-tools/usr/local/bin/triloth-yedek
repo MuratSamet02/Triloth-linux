@@ -1,0 +1,46 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from pencere import Gtk, bilgi, terminal, goster, sor
+import subprocess
+HOME = os.path.expanduser("~")
+import yedek
+
+def ayarla():
+    depo = sor("Depo: /media/disk/yedek, sftp:ad@nas:/yedek ya da rclone:bulut:yedek")
+    sifre = depo and sor("Yedek parolası (kaybedersen yedek açılamaz)", True)
+    if sifre:
+        yedek.ayarla(depo, sifre)
+        bilgi("Kaydedildi. Parolayı ayrıca bir yere yaz.")
+
+def calistir(is_, dosya=""):
+    if not os.path.exists(yedek.yol(".json")):
+        return bilgi("Önce depoyu ayarla.")
+    terminal(yedek.komut(is_, dosya))
+
+def yukle():
+    dosya = sor("Geri yüklenecek dosya ya da klasörün tam yolu")
+    if dosya:
+        calistir("yukle", dosya)
+
+def zamanla(ac):
+    d = HOME + "/.config/systemd/user"
+    os.makedirs(d, exist_ok=True)
+    with open(d + "/triloth-yedek.service", "w") as f:
+        f.write("[Service]\nType=oneshot\nExecStart=/usr/local/bin/triloth-yedek --al\n")
+    with open(d + "/triloth-yedek.timer", "w") as f:
+        f.write("[Timer]\nOnCalendar=daily\nPersistent=true\n[Install]\nWantedBy=timers.target\n")
+    subprocess.run(["systemctl", "--user", "daemon-reload"])
+    r = subprocess.run(["systemctl", "--user", "enable" if ac else "disable", "--now", "triloth-yedek.timer"])
+    bilgi("Tamam." if r.returncode == 0 else "İşlem başarısız.")
+
+if "--al" in sys.argv:
+    sys.exit(subprocess.run(["sh", "-c", yedek.komut("al")]).returncode)
+goster("Triloth Yedek", [
+    ("Depo", [("Ayarla", ayarla)]),
+    ("Yedek", [("Şimdi yedekle", lambda: calistir("al")), ("Doğrula", lambda: calistir("dogrula")),
+               ("Yedekleri listele", lambda: calistir("liste"))]),
+    ("Geri yükleme", [("Dosya geri yükle", yukle)]),
+    ("Günlük zamanlama", [("Aç", lambda: zamanla(True)), ("Kapat", lambda: zamanla(False))])],
+    "Parola, zamanlanmış yedek için yalnızca senin okuyabileceğin bir dosyada saklanır.")

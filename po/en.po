@@ -1,0 +1,537 @@
+# Anadil konuşuru denetimi bekliyor
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Yeni"
+msgstr "New"
+
+msgid "Görünüm"
+msgstr "Appearance"
+
+msgid "Programlar"
+msgstr "Apps"
+
+msgid "Cihazlar"
+msgstr "Devices"
+
+msgid "Geçiş"
+msgstr "Migration"
+
+msgid "Araçlar"
+msgstr "Tools"
+
+msgid "Aile"
+msgstr "Family"
+
+msgid "Güvenlik"
+msgstr "Security"
+
+msgid "Triloth Merkezi"
+msgstr "Triloth Center"
+
+msgid "Triloth Yedek"
+msgstr "Triloth Backup"
+
+msgid "Triloth Gizlilik"
+msgstr "Triloth Privacy"
+
+msgid "Şifreli yedek"
+msgstr "Encrypted backup"
+
+msgid "Güncelleme ve geri dönüş"
+msgstr "Update and rollback"
+
+msgid "Gizlilik karnesi"
+msgstr "Privacy report"
+
+msgid "Telefon, uzak yardım, Android"
+msgstr "Phone, remote help, Android"
+
+msgid "Performans ve oyun"
+msgstr "Performance and games"
+
+msgid "Yeni bilgisayara aktar"
+msgstr "Move to a new computer"
+
+msgid "Ara: yazıcı, sürücü, yedek…"
+msgstr "Search: printer, driver, backup…"
+
+msgid "Sonuç yok."
+msgstr "No results."
+
+msgid "Aç"
+msgstr "On"
+
+msgid "Kapat"
+msgstr "Off"
+
+msgid "Tamam"
+msgstr "OK"
+
+msgid "Seç"
+msgstr "Select"
+
+msgid "İptal"
+msgstr "Cancel"
+
+msgid "Geri"
+msgstr "Back"
+
+msgid "İleri"
+msgstr "Next"
+
+msgid "Uygula"
+msgstr "Apply"
+
+msgid "Depo"
+msgstr "Repository"
+
+msgid "Yedek"
+msgstr "Backup"
+
+msgid "Ayarla"
+msgstr "Set up"
+
+msgid "Şimdi yedekle"
+msgstr "Back up now"
+
+msgid "Doğrula"
+msgstr "Verify"
+
+msgid "Yedekleri listele"
+msgstr "List backups"
+
+msgid "Geri yükleme"
+msgstr "Restore"
+
+msgid "Dosya geri yükle"
+msgstr "Restore a file"
+
+msgid "Günlük zamanlama"
+msgstr "Daily schedule"
+
+msgid "Güncelleme"
+msgstr "Update"
+
+msgid "Güncelle"
+msgstr "Update now"
+
+msgid "Anlık görüntü"
+msgstr "Snapshot"
+
+msgid "Şimdi al"
+msgstr "Take now"
+
+msgid "Seç ve geri dön"
+msgstr "Choose and roll back"
+
+msgid "Sonraki Debian sürümü"
+msgstr "Next Debian release"
+
+msgid "Yükselt"
+msgstr "Upgrade"
+
+msgid "Telefon"
+msgstr "Phone"
+
+msgid "Kare kodla bağla"
+msgstr "Connect with QR"
+
+msgid "Uzaktan yardım"
+msgstr "Remote help"
+
+msgid "Başlat"
+msgstr "Start"
+
+msgid "Bağlantıyı kes"
+msgstr "Disconnect"
+
+msgid "Android (isteğe bağlı)"
+msgstr "Android (optional)"
+
+msgid "Kur"
+msgstr "Install"
+
+msgid "Kaldır"
+msgstr "Remove"
+
+msgid "Oyun modu"
+msgstr "Game mode"
+
+msgid "Ölçüm"
+msgstr "Measurement"
+
+msgid "Açılış ve bellek ölç"
+msgstr "Measure boot and memory"
+
+msgid "Kare hızı ölç"
+msgstr "Measure frame rate"
+
+msgid "Dışa aktar"
+msgstr "Export"
+
+msgid "İçe aktar"
+msgstr "Import"
+
+msgid "Bu bilgisayarda"
+msgstr "On this computer"
+
+msgid "Yeni bilgisayarda"
+msgstr "On the new computer"
+
+msgid "Ağı kes"
+msgstr "Block network"
+
+msgid "Dosyayı kes"
+msgstr "Block files"
+
+msgid "Aygıtı kes"
+msgstr "Block devices"
+
+msgid "Sesi kes"
+msgstr "Block sound"
+
+msgid "Sıfırla"
+msgstr "Reset"
+
+msgid "Şu an"
+msgstr "Right now"
+
+msgid "Mikrofon"
+msgstr "Microphone"
+
+msgid "Sessize al"
+msgstr "Mute"
+
+msgid "Engelle"
+msgstr "Block"
+
+msgid "İzin ver"
+msgstr "Allow"
+
+msgid "Güvenlik duvarı"
+msgstr "Firewall"
+
+msgid "Program mağazası"
+msgstr "App store"
+
+msgid "Sürücü kurucu"
+msgstr "Driver installer"
+
+msgid "Yazıcı"
+msgstr "Printer"
+
+msgid "Temizlik"
+msgstr "Cleanup"
+
+msgid "Virüs tarama"
+msgstr "Virus scan"
+
+msgid "Şifre kasası"
+msgstr "Password vault"
+
+msgid "Duvar kâğıdı"
+msgstr "Wallpaper"
+
+msgid "Erişilebilirlik"
+msgstr "Accessibility"
+
+msgid "Kişisel dosyalar ve parolalar bu dosyaya girmez; onlar için Yedek kullan."
+msgstr "Personal files and passwords are not included; use Backup for those."
+
+msgid "Aktarım dosyası"
+msgstr "Transfer file"
+
+msgid "Ayarların üzerine yazılacak. Devam?"
+msgstr "Your settings will be overwritten. Continue?"
+
+msgid "Web uygulaması oluştur"
+msgstr "Create web app"
+
+msgid "Windows'taki kullanıcı klasörünü seç"
+msgstr "Choose your Windows user folder"
+
+msgid "İptal edildi."
+msgstr "Cancelled."
+
+msgid "Sorun var"
+msgstr "Problem"
+
+msgid "Yazı bulunamadı."
+msgstr "No text found."
+
+msgid "Gönderilecek dosya"
+msgstr "File to send"
+
+msgid "Telefonla okut (aynı Wi-Fi). Kapatınca paylaşım biter."
+msgstr "Scan with your phone (same Wi-Fi). Closing stops sharing."
+
+msgid "Güncellemelerden önce otomatik yedek açılsın mı?\nHayır: kapatılır."
+msgstr "Back up automatically before updates?\nNo: turns it off."
+
+msgid "Ad yaz ve https:// ile başlayan geçerli bir adres gir."
+msgstr "Enter a name and a valid address starting with https://"
+
+msgid "Klasör bulunamadı."
+msgstr "Folder not found."
+
+msgid "Güvenlik duvarı portu açılamadı; paylaşım yapılmadı."
+msgstr "Could not open the firewall port; nothing was shared."
+
+msgid "Triloth Özelleştirme"
+msgstr "Triloth Customization"
+
+msgid "Tamam. Tüm değişiklikler için oturum yeniden açılmalı.\nŞimdi kapatılsın mı?"
+msgstr "Done. Log in again to apply all changes.\nLog out now?"
+
+msgid "Görünüm Triloth varsayılanına dönecek. Mevcut ayarlar yedeklenir. Devam?"
+msgstr "Appearance returns to Triloth default. Current settings are backed up. Continue?"
+
+msgid "Yalnızca güvendiğin kişiden gelen ayarları yükle: kısayollar program çalıştırabilir.\nDevam?"
+msgstr "Only load settings from people you trust: shortcuts can run programs.\nContinue?"
+
+msgid "Henüz yedek yok."
+msgstr "No backup yet."
+
+msgid "Son değişiklikten önceki ayarlara dönülsün mü?"
+msgstr "Restore the settings from before the last change?"
+
+msgid "Bağlantı ve Android"
+msgstr "Connection and Android"
+
+msgid "Uygulamayı indir, sonra aynı Wi-Fi'da eşleştir"
+msgstr "Install the app, then pair on the same Wi-Fi"
+
+msgid "Eşleştirmeye geç"
+msgstr "Go to pairing"
+
+msgid "Waydroid 4 GB bellekte ağır çalışır; NVIDIA kartlarda ve VirtualBox'ta çalışmayabilir. Google Play gelmez. Kurulsun mu?"
+msgstr "Waydroid is slow with 4 GB and may not work on NVIDIA cards or VirtualBox. Google Play is not included. Install?"
+
+msgid "Port açılamadı."
+msgstr "Could not open the port."
+
+msgid "Kurulumdan önce önemli dosyalarını yedekle"
+msgstr "Back up important files before installing"
+
+msgid "Anlık görüntü seç"
+msgstr "Choose a snapshot"
+
+msgid "Geri dön"
+msgstr "Roll back"
+
+msgid "Anlık görüntü yok."
+msgstr "No snapshots."
+
+msgid "Triloth Erişilebilirlik"
+msgstr "Triloth Accessibility"
+
+msgid "Büyüteç: Windows tuşu ve + / - ile yakınlaştır."
+msgstr "Magnifier: Windows key and + / - to zoom."
+
+msgid "Ekran okuyucu"
+msgstr "Screen reader"
+
+msgid "Çok büyük"
+msgstr "Very large"
+
+msgid "Yüksek kontrast"
+msgstr "High contrast"
+
+msgid "Önceki renkler"
+msgstr "Previous colors"
+
+msgid "Yazı boyutu ayarlandı. Açık programları yeniden başlat."
+msgstr "Font size set. Restart open programs."
+
+msgid "Mikrofon sessize alındı. Bazı programlar sesi yeniden açabilir."
+msgstr "Microphone muted. Some programs may unmute it."
+
+msgid "Mikrofon açıldı."
+msgstr "Microphone on."
+
+msgid "Depodan (apt) kurulan programlar tek tek kısıtlanamaz."
+msgstr "Programs installed with apt cannot be restricted one by one."
+
+msgid "Yetki verilmedi."
+msgstr "Permission was not granted."
+
+msgid "Kamera engellendi."
+msgstr "Camera blocked."
+
+msgid "Kamera açıldı."
+msgstr "Camera enabled."
+
+msgid "Portlar açıldı."
+msgstr "Ports opened."
+
+msgid "Portlar kapatıldı."
+msgstr "Ports closed."
+
+msgid "Güvenlik güncellemelerini otomatik kur"
+msgstr "Install security updates automatically"
+
+msgid "Önceki düzene dön"
+msgstr "Return to previous layout"
+
+msgid "Erişilebilirlik ayarları"
+msgstr "Accessibility settings"
+
+msgid "Triloth Görünüm 4.2"
+msgstr "Triloth Appearance 4.2"
+
+msgid "Birkaç adımda sana göre ayarlayalım."
+msgstr "Let's set things up for you in a few steps."
+
+msgid "Windows tuşu: başlat menüsü\nWindows + W: genel bakış\nWindows + V: pano geçmişi\nTriloth Merkezi: arama kutusuna ne istediğini yaz\nSorun olursa: Güvenlik > Sistem sağlığı\nYapay zekâ sen açana kadar kapalı"
+msgstr "Windows key: start menu\nWindows + W: overview\nWindows + V: clipboard history\nTriloth Center: type what you need\nProblems: Security > System health\nAI stays off until you enable it"
+
+msgid "Flatpak uygulaması yok."
+msgstr "No Flatpak apps."
+
+msgid "Uygulandı; programı kapatıp aç."
+msgstr "Applied; restart the program."
+
+msgid "ProtonUp-Qt kur"
+msgstr "Install ProtonUp-Qt"
+
+msgid "Bu bilgisayar bu modu desteklemiyor."
+msgstr "This computer does not support that mode."
+
+msgid "Güç modu: "
+msgstr "Power mode: "
+
+msgid "Ortalama kare/sn: "
+msgstr "Average FPS: "
+
+msgid "Triloth Profilleri"
+msgstr "Triloth Profiles"
+
+msgid "Profiller istediğin zaman kurulur. Proton, Steam'in içinde gelir (Ayarlar > Uyumluluk)."
+msgstr "Install profiles any time. Proton comes with Steam (Settings > Compatibility)."
+
+msgid "Süre sınırı"
+msgstr "Screen time limit"
+
+msgid "Triloth Sağlık"
+msgstr "Triloth Health"
+
+msgid "Yeniden denetle"
+msgstr "Check again"
+
+msgid "Windows'tan Taşınma"
+msgstr "Move from Windows"
+
+msgid "Windows kullanıcı klasörü"
+msgstr "Windows user folder"
+
+msgid "Önce Dolphin'de Windows diskini aç, sonra kullanıcı klasörünü seç."
+msgstr "First open the Windows disk in Dolphin, then choose the user folder."
+
+msgid "Wi-Fi ağlarını al"
+msgstr "Import Wi-Fi networks"
+
+msgid "Wi-Fi XML klasörü"
+msgstr "Wi-Fi XML folder"
+
+msgid "Windows'ta yönetici komut satırında şunu çalıştır (klasör önceden olmalı):\nnetsh wlan export profile key=clear folder=C:\\wifi\nBu dosyalarda parolalar açık yazılıdır; sonra sil."
+msgstr "Run this in an admin prompt on Windows (folder must exist):\nnetsh wlan export profile key=clear folder=C:\\wifi\nThese files contain plain passwords; delete them afterwards."
+
+msgid "Önce klasörü seç."
+msgstr "Choose the folder first."
+
+msgid "Bir şey seçilmedi."
+msgstr "Nothing selected."
+
+msgid "Triloth Türkiye"
+msgstr "Triloth Turkey"
+
+msgid "E-imza sürücüleri (AKİS dahil) Triloth ile dağıtılmaz; sertifika sağlayıcından indir."
+msgstr "E-signature drivers (incl. AKİS) are not shipped; get them from your certificate provider."
+
+msgid "UYAP ve Java"
+msgstr "UYAP and Java"
+
+msgid "Siteleri dene"
+msgstr "Test the sites"
+
+msgid "Okuyucu ve kartı denetle"
+msgstr "Check reader and card"
+
+msgid "Kamu SM sitesi"
+msgstr "Kamu SM website"
+
+msgid "İndirdiğim sürücüyü kur"
+msgstr "Install my downloaded driver"
+
+msgid "UYAP sitesi"
+msgstr "UYAP website"
+
+msgid "İndirdiğim programı kur"
+msgstr "Install my downloaded program"
+
+msgid "Türkçe Q"
+msgstr "Turkish Q"
+
+msgid "Türkçe F"
+msgstr "Turkish F"
+
+msgid "Çevrimdışı yardım"
+msgstr "Offline help"
+
+msgid "E-imza paketi (.deb)"
+msgstr "E-signature package (.deb)"
+
+msgid "UYAP Editör (.deb veya .jar)"
+msgstr "UYAP Editor (.deb or .jar)"
+
+msgid "Klavye ayarlandı. Değişmezse oturumu kapatıp aç."
+msgstr "Keyboard set. If unchanged, log in again."
+
+msgid "Yalnızca .deb veya .jar dosyası desteklenir."
+msgstr "Only .deb or .jar files are supported."
+
+msgid "Yalıtılmış çalıştır"
+msgstr "Run isolated"
+
+msgid "Bottles kur"
+msgstr "Install Bottles"
+
+msgid "Parola, zamanlanmış yedek için yalnızca senin okuyabileceğin bir dosyada saklanır."
+msgstr "The password is stored for scheduled backups in a file only you can read."
+
+msgid "Depo: /media/disk/yedek, sftp:ad@nas:/yedek ya da rclone:bulut:yedek"
+msgstr "Repository: /media/disk/backup, sftp:name@nas:/backup or rclone:cloud:backup"
+
+msgid "Geri yüklenecek dosya ya da klasörün tam yolu"
+msgstr "Full path of the file or folder to restore"
+
+msgid "İşlem başarısız."
+msgstr "The operation failed."
+
+msgid "Yedek parolası (kaybedersen yedek açılamaz)"
+msgstr "Backup password (without it the backup cannot be opened)"
+
+msgid "Kaydedildi. Parolayı ayrıca bir yere yaz."
+msgstr "Saved. Also write the password down somewhere."
+
+msgid "Önce depoyu ayarla."
+msgstr "Set up the repository first."
+
+msgid "Triloth Yapay Zekâ"
+msgstr "Triloth AI"
+
+msgid "Yazdığın her şey internete, duck.ai hizmetine gider. Parola ve kişisel bilgi yazma. Açılsın mı?"
+msgstr "Everything you type goes to the internet (duck.ai). Do not enter passwords or personal data. Open?"
+
+msgid "Yerel yapay zekâyı aç"
+msgstr "Open local AI"
+
+msgid "İnternet yapay zekâsını aç"
+msgstr "Open internet AI"
+
+msgid "Triloth, yapay zekâ yanıtındaki hiçbir komutu kendisi çalıştırmaz."
+msgstr "Triloth never runs commands from AI answers itself."
+
+msgid "Bellek 6 GB'tan az: yerel model çok yavaş olabilir ya da sistem donabilir. Devam?"
+msgstr "Less than 6 GB of memory: a local model may be very slow or freeze the system. Continue?"

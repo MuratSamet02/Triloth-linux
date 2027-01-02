@@ -1,0 +1,237 @@
+# BETA: makine çevirisi
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Yeni"
+msgstr "Nuevo"
+
+msgid "Görünüm"
+msgstr "Apariencia"
+
+msgid "Programlar"
+msgstr "Aplicaciones"
+
+msgid "Cihazlar"
+msgstr "Dispositivos"
+
+msgid "Geçiş"
+msgstr "Migración"
+
+msgid "Araçlar"
+msgstr "Herramientas"
+
+msgid "Aile"
+msgstr "Familia"
+
+msgid "Güvenlik"
+msgstr "Seguridad"
+
+msgid "Triloth Merkezi"
+msgstr "Centro Triloth"
+
+msgid "Triloth Yedek"
+msgstr "Copias de seguridad"
+
+msgid "Triloth Gizlilik"
+msgstr "Privacidad"
+
+msgid "Şifreli yedek"
+msgstr "Copia cifrada"
+
+msgid "Güncelleme ve geri dönüş"
+msgstr "Actualizar y revertir"
+
+msgid "Gizlilik karnesi"
+msgstr "Informe de privacidad"
+
+msgid "Telefon, uzak yardım, Android"
+msgstr "Teléfono, ayuda remota, Android"
+
+msgid "Performans ve oyun"
+msgstr "Rendimiento y juegos"
+
+msgid "Yeni bilgisayara aktar"
+msgstr "Pasar a otro equipo"
+
+msgid "Ara: yazıcı, sürücü, yedek…"
+msgstr "Buscar: impresora, controlador…"
+
+msgid "Sonuç yok."
+msgstr "Sin resultados."
+
+msgid "Aç"
+msgstr "Activar"
+
+msgid "Kapat"
+msgstr "Desactivar"
+
+msgid "Tamam"
+msgstr "Aceptar"
+
+msgid "Seç"
+msgstr "Elegir"
+
+msgid "İptal"
+msgstr "Cancelar"
+
+msgid "Geri"
+msgstr "Atrás"
+
+msgid "İleri"
+msgstr "Siguiente"
+
+msgid "Uygula"
+msgstr "Aplicar"
+
+msgid "Depo"
+msgstr "Repositorio"
+
+msgid "Yedek"
+msgstr "Copia"
+
+msgid "Ayarla"
+msgstr "Configurar"
+
+msgid "Şimdi yedekle"
+msgstr "Copiar ahora"
+
+msgid "Doğrula"
+msgstr "Verificar"
+
+msgid "Yedekleri listele"
+msgstr "Ver copias"
+
+msgid "Geri yükleme"
+msgstr "Restauración"
+
+msgid "Dosya geri yükle"
+msgstr "Restaurar archivo"
+
+msgid "Günlük zamanlama"
+msgstr "Programación diaria"
+
+msgid "Güncelleme"
+msgstr "Actualización"
+
+msgid "Güncelle"
+msgstr "Actualizar"
+
+msgid "Anlık görüntü"
+msgstr "Instantánea"
+
+msgid "Şimdi al"
+msgstr "Crear ahora"
+
+msgid "Seç ve geri dön"
+msgstr "Elegir y revertir"
+
+msgid "Sonraki Debian sürümü"
+msgstr "Próximo Debian"
+
+msgid "Yükselt"
+msgstr "Subir versión"
+
+msgid "Telefon"
+msgstr "Teléfono"
+
+msgid "Kare kodla bağla"
+msgstr "Conectar con QR"
+
+msgid "Uzaktan yardım"
+msgstr "Ayuda remota"
+
+msgid "Başlat"
+msgstr "Iniciar"
+
+msgid "Bağlantıyı kes"
+msgstr "Desconectar"
+
+msgid "Android (isteğe bağlı)"
+msgstr "Android (opcional)"
+
+msgid "Kur"
+msgstr "Instalar"
+
+msgid "Kaldır"
+msgstr "Quitar"
+
+msgid "Oyun modu"
+msgstr "Modo juego"
+
+msgid "Ölçüm"
+msgstr "Medición"
+
+msgid "Açılış ve bellek ölç"
+msgstr "Medir arranque y memoria"
+
+msgid "Kare hızı ölç"
+msgstr "Medir FPS"
+
+msgid "Dışa aktar"
+msgstr "Exportar"
+
+msgid "İçe aktar"
+msgstr "Importar"
+
+msgid "Bu bilgisayarda"
+msgstr "En este equipo"
+
+msgid "Yeni bilgisayarda"
+msgstr "En el equipo nuevo"
+
+msgid "Ağı kes"
+msgstr "Bloquear red"
+
+msgid "Dosyayı kes"
+msgstr "Bloquear archivos"
+
+msgid "Aygıtı kes"
+msgstr "Bloquear dispositivos"
+
+msgid "Sesi kes"
+msgstr "Bloquear sonido"
+
+msgid "Sıfırla"
+msgstr "Restablecer"
+
+msgid "Şu an"
+msgstr "Ahora"
+
+msgid "Mikrofon"
+msgstr "Micrófono"
+
+msgid "Sessize al"
+msgstr "Silenciar"
+
+msgid "Engelle"
+msgstr "Bloquear"
+
+msgid "İzin ver"
+msgstr "Permitir"
+
+msgid "Güvenlik duvarı"
+msgstr "Cortafuegos"
+
+msgid "Program mağazası"
+msgstr "Tienda de apps"
+
+msgid "Sürücü kurucu"
+msgstr "Controladores"
+
+msgid "Yazıcı"
+msgstr "Impresora"
+
+msgid "Temizlik"
+msgstr "Limpieza"
+
+msgid "Virüs tarama"
+msgstr "Análisis antivirus"
+
+msgid "Şifre kasası"
+msgstr "Gestor de contraseñas"
+
+msgid "Duvar kâğıdı"
+msgstr "Fondo de pantalla"
+
+msgid "Erişilebilirlik"
+msgstr "Accesibilidad"

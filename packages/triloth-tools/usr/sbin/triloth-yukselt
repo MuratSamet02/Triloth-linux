@@ -1,0 +1,21 @@
+#!/bin/sh
+# Yalnızca yeni Debian "stable" yayımlandıysa yükseltir
+set -eu
+cevir() { find "$1" \( -name '*.list' -o -name '*.sources' \) -exec sed -i "s/\b$2\b/$3/g" {} +; }
+if [ "${1:-}" = --dene ]; then cevir "$2" "$3" "$4"; exit 0; fi
+[ "$(id -u)" = 0 ] || { echo "sudo ile çalıştır."; exit 1; }
+. /etc/os-release.debian 2>/dev/null || . /etc/os-release
+ESKI=$(sed -n 's/^VERSION_CODENAME=//p' /usr/lib/os-release.debian)
+apt-get update && apt-get install -y distro-info-data distro-info
+YENI=$(debian-distro-info --stable)
+[ -n "$ESKI" ] && [ "$YENI" != "$ESKI" ] || { echo "Yeni kararlı sürüm yok ($ESKI)."; exit 0; }
+printf 'Kişisel dosyalarını yedekledin mi? %s -> %s için EVET yaz: ' "$ESKI" "$YENI"; read C
+[ "$C" = EVET ] || exit 1
+/usr/sbin/triloth-anlik al yukseltme
+tar -cf /var/backups/triloth-apt.tar /etc/apt
+geri() { tar -xf /var/backups/triloth-apt.tar -C /; echo "Yükseltme başarısız. Merkez > Geri dönüş ile 'yukseltme' görüntüsüne dön."; }
+trap geri EXIT
+cevir /etc/apt "$ESKI" "$YENI"
+apt-get update && apt-get full-upgrade
+trap - EXIT
+echo "Bitti. Yeniden başlat."

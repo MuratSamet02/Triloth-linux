@@ -1,0 +1,38 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from pencere import Gtk, bilgi, terminal, goster, sor
+import subprocess
+HOME = os.path.expanduser("~")
+import re, time
+
+def guc(p):
+    r = subprocess.run(["powerprofilesctl", "set", p])
+    bilgi(ortak._("Güç modu: ") + p if r.returncode == 0 else "Bu bilgisayar bu modu desteklemiyor.")
+
+def olc():
+    c = lambda *a: (subprocess.run(a, capture_output=True, text=True).stdout or "").strip()
+    m = "%s\n%s\n%s\n\n" % (time.strftime("%F %T"), c("systemd-analyze", "time"), c("free", "-m"))
+    with open(HOME + "/Triloth-olcum.txt", "a") as f:
+        f.write(m)
+    bilgi(m)
+
+def kare():
+    def is_():
+        r = subprocess.run(["glmark2", "-s", "800x600", "-b", "build", "-b", "texture"], capture_output=True, text=True, timeout=120)
+        s = re.search(r"glmark2 Score: (\d+)", r.stdout or "")
+        return s.group(1) if s else ""
+    def bitti(puan):
+        if not puan:
+            return bilgi("Ölçülemedi.")
+        with open(HOME + "/Triloth-olcum.txt", "a") as f:
+            f.write("%s kare/sn: %s\n" % (time.strftime("%F %T"), puan))
+        bilgi(ortak._("Ortalama kare/sn: ") + puan)
+    ortak.arka(is_, bitti)
+
+goster("Performans ve oyun", [
+    ("Oyun modu", [("Aç", lambda: guc("performance")), ("Kapat", lambda: guc("balanced"))]),
+    ("Proton", [("ProtonUp-Qt kur", lambda: terminal("flatpak install flathub net.davidotek.pupgui2"))]),
+    ("Ölçüm", [("Açılış ve bellek ölç", olc), ("Kare hızı ölç", kare)])],
+    "Kare hızı için Steam oyun seçeneklerine yaz: gamemoderun mangohud %command%  (Flatpak Steam'de ayrıca MangoHud eklentisi gerekir.)")

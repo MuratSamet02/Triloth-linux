@@ -1,4 +1,10 @@
 #!/bin/sh
+# canlı oturumda ekran kilitlenmesin (parola sorulmasın)
+if grep -q boot=live /proc/cmdline; then
+  for k in Autolock LockOnResume; do
+    kwriteconfig6 --notify --file kscreenlockerrc --group Daemon --key $k false
+  done
+fi
 [ -f "$HOME/.config/triloth-sessiz" ] || paplay /usr/share/sounds/triloth.wav &
 while [ -f "$HOME/.config/triloth-saat" ]; do
   h=$(date +%-H)

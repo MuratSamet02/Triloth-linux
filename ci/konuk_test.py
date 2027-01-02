@@ -34,17 +34,25 @@ bellek = {s.split(":")[0]: int(s.split()[1]) for s in open("/proc/meminfo").read
 yaz("TEST OLCUM bosta_ram_mb %d" % ((bellek["MemTotal"] - bellek["MemAvailable"]) // 1024))
 if "zram" not in open("/proc/swaps").read():
     yaz("TEST HATA zram-kapali")
+k = kullanici(["sh", "-c", "test \"$(kreadconfig6 --file kscreenlockerrc --group Daemon --key Autolock)\" = false"])
+if k.wait() != 0:
+    yaz("TEST HATA canli-ekran-kilidi")
 yaz("SAHNE masaustu"); time.sleep(8)
 if TUR:
     subprocess.run(["pkill", "-f", "triloth-gorunum"])
     isler = [("gorunum-%d" % n, ["triloth-gorunum", str(n)]) for n in (0, 1, 2, 3)]
-    isler += [("merkez-%d" % n, ["triloth-merkezi", str(n)]) for n in range(7)]
+    isler += [("merkez-%d" % n, ["triloth-merkezi", str(n)]) for n in range(8)]
     isler += [("gizlilik", ["triloth-gizlilik"]), ("ayar", ["triloth-ayar"]), ("tasi", ["triloth-tasi"]), ("turkiye", ["triloth-turkiye"]), ("profil", ["triloth-profil"]), ("saglik", ["triloth-saglik"]), ("yz", ["triloth-yz"]),
               ("erisim", ["triloth-erisim"])]
+    isler += [(n, ["triloth-" + n]) for n in ("yedek", "donus", "karne", "baglanti", "oyun", "aktar")]
     isler += [(c, [c]) for c in ("dolphin", "systemsettings", "plasma-discover")]
     for ad, cmd in isler:
         p = kullanici(cmd); time.sleep(20)
         yaz("TEST %s %s" % ("BILGI acildi" if p.poll() is None else "HATA kapandi", ad))
         yaz("SAHNE " + ad); time.sleep(8)
+        log = "/home/triloth/.cache/triloth/hata.log"
+        if os.path.exists(log):
+            yaz("TEST HATA hata.log %s %s" % (ad, open(log).read().strip().split("\n")[-1][:200]))
+            os.remove(log)
         subprocess.run(["pkill", "-u", "triloth", "-f", cmd[0]]); time.sleep(3)
 yaz("TEST BITTI")

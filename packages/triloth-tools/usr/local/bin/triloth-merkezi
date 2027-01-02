@@ -2,6 +2,7 @@
 import sys
 sys.path.insert(0, "/usr/lib/triloth")
 import ortak
+from pencere import _
 import subprocess, sys, gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
@@ -20,7 +21,11 @@ tool = lambda n: app("/usr/local/bin/triloth-arac", n)
 flat = lambda n: term("flatpak install flathub " + n)
 kcm = lambda n: app("systemsettings", n)
 
+arac = lambda n: app("/usr/local/bin/triloth-" + n)
+
 PAGES = {
+    "Yeni": [("Şifreli yedek", arac("yedek")), ("Güncelleme ve geri dönüş", arac("donus")), ("Gizlilik karnesi", arac("karne")),
+             ("Telefon, uzak yardım, Android", arac("baglanti")), ("Performans ve oyun", arac("oyun")), ("Yeni bilgisayara aktar", arac("aktar"))],
     "Görünüm": [("Erişilebilirlik", app("/usr/local/bin/triloth-erisim")), ("Özelleştirme ve yedek", app("/usr/local/bin/triloth-ayar")), ("Düzen, tema, efektler", app("/usr/local/bin/triloth-gorunum")), ("Duvar kâğıdı", kcm("kcm_wallpaper")),
                 ("Pencere döşeme ve efektler", kcm("kcm_kwin_effects")), ("Gece ışığı", kcm("kcm_nightlight"))],
     "Programlar": [("Yapay zekâ (isteğe bağlı)", app("/usr/local/bin/triloth-yz")), ("Oyun, Okul, İş profilleri", app("/usr/local/bin/triloth-profil")), ("Program mağazası", app("plasma-discover")), ("Web uygulaması", tool("web")),
@@ -59,7 +64,7 @@ sys.path.insert(0, "/usr/lib/triloth")
 from arama import bul
 
 def dugme(ad, is_):
-    b = Gtk.Button(label=ad, hexpand=True)
+    b = Gtk.Button(label=_(ad), hexpand=True)
     b.set_size_request(-1, 56)
     b.connect("clicked", lambda _, a=is_: a())
     return b
@@ -75,12 +80,12 @@ win.set_default_size(860, 620)
 win.set_position(Gtk.WindowPosition.CENTER)
 kutu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
 win.add(kutu)
-arama = Gtk.SearchEntry(placeholder_text="Ara: yazıcı, sürücü, yedek…", margin=10)
+arama = Gtk.SearchEntry(placeholder_text=_("Ara: yazıcı, sürücü, yedek…"), margin=10)
 kutu.pack_start(arama, False, False, 0)
 tabs = Gtk.Notebook()
 kutu.pack_start(tabs, True, True, 0)
 for title, items in PAGES.items():
-    tabs.append_page(izgara(items), Gtk.Label(label=title))
+    tabs.append_page(izgara(items), Gtk.Label(label=_(title)))
 sonuc = Gtk.ScrolledWindow(no_show_all=True)
 kutu.pack_start(sonuc, True, True, 0)
 

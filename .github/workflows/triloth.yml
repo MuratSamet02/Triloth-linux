@@ -19,7 +19,7 @@ jobs:
       - name: Araclar
         run: |
           apt-get update
-          apt-get install -y live-build qemu-system-x86 qemu-system-modules-opengl ovmf btrfs-progs python3 wget gpg apt-utils dpkg-dev
+          apt-get install -y live-build qemu-system-x86 qemu-system-modules-opengl ovmf btrfs-progs python3 wget gpg apt-utils dpkg-dev gettext restic xvfb xauth python3-gi gir1.2-gtk-3.0 qemu-utils xorriso rclone gir1.2-glib-2.0
       - name: Paketleri depodan dogrula
         run: sh ci/paket-kontrol.sh
       - name: Btrfs testi
@@ -34,6 +34,14 @@ jobs:
         run: python3 ci/test_donanim.py
       - name: Asama 8 testi
         run: python3 ci/test_asama8.py
+      - name: Yedek testi
+        run: python3 ci/test_yedek.py
+      - name: Dugme testi
+        run: xvfb-run -a python3 ci/test_dugmeler.py
+      - name: Dil testi
+        run: xvfb-run -a python3 ci/test_dil.py
+      - name: Yukseltme testi
+        run: sh ci/test_yukselt.sh
       - name: Yayin kosullari
         if: startsWith(github.ref, 'refs/tags/')
         env:
@@ -48,9 +56,13 @@ jobs:
         env:
           APT_GPG_KEY: ${{ secrets.APT_GPG_KEY }}
           APT_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/apt
-        run: sh build.sh "5.0.$GITHUB_RUN_NUMBER"
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then V=${GITHUB_REF_NAME#v}; else V="6.0.$GITHUB_RUN_NUMBER"; fi
+          sh build.sh "$V"
       - name: BIOS testi
         run: python3 ci/acilis_testi.py bios
+      - name: Kurulum, guncelleme ve geri donus testi
+        run: python3 ci/kurulum_testi.py
       - name: UEFI testi
         run: python3 ci/acilis_testi.py uefi
       - name: Secure Boot testi
@@ -96,6 +108,22 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
+  arm64:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v6
+      - run: apt-get update && apt-get install -y live-build wget gpg apt-utils dpkg-dev gettext
+      - run: ARCH=arm64 sh build.sh "6.0.$GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: triloth-arm64-deneysel
+          retention-days: 2
+          compression-level: 0
+          path: cikti/triloth.iso
   sayfa:
     needs: derle
     if: startsWith(github.ref, 'refs/tags/')

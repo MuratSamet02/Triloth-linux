@@ -1,0 +1,537 @@
+# Anadil konuşuru denetimi bekliyor
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Yeni"
+msgstr "جديد"
+
+msgid "Görünüm"
+msgstr "المظهر"
+
+msgid "Programlar"
+msgstr "البرامج"
+
+msgid "Cihazlar"
+msgstr "الأجهزة"
+
+msgid "Geçiş"
+msgstr "الانتقال"
+
+msgid "Araçlar"
+msgstr "الأدوات"
+
+msgid "Aile"
+msgstr "العائلة"
+
+msgid "Güvenlik"
+msgstr "الأمان"
+
+msgid "Triloth Merkezi"
+msgstr "مركز Triloth"
+
+msgid "Triloth Yedek"
+msgstr "النسخ الاحتياطي"
+
+msgid "Triloth Gizlilik"
+msgstr "الخصوصية"
+
+msgid "Şifreli yedek"
+msgstr "نسخ احتياطي مشفر"
+
+msgid "Güncelleme ve geri dönüş"
+msgstr "التحديث والاستعادة"
+
+msgid "Gizlilik karnesi"
+msgstr "تقرير الخصوصية"
+
+msgid "Telefon, uzak yardım, Android"
+msgstr "الهاتف والمساعدة وأندرويد"
+
+msgid "Performans ve oyun"
+msgstr "الأداء والألعاب"
+
+msgid "Yeni bilgisayara aktar"
+msgstr "النقل إلى حاسوب جديد"
+
+msgid "Ara: yazıcı, sürücü, yedek…"
+msgstr "بحث: طابعة، تعريف، نسخة…"
+
+msgid "Sonuç yok."
+msgstr "لا نتائج."
+
+msgid "Aç"
+msgstr "تشغيل"
+
+msgid "Kapat"
+msgstr "إيقاف"
+
+msgid "Tamam"
+msgstr "موافق"
+
+msgid "Seç"
+msgstr "اختيار"
+
+msgid "İptal"
+msgstr "إلغاء"
+
+msgid "Geri"
+msgstr "رجوع"
+
+msgid "İleri"
+msgstr "التالي"
+
+msgid "Uygula"
+msgstr "تطبيق"
+
+msgid "Depo"
+msgstr "المستودع"
+
+msgid "Yedek"
+msgstr "نسخة احتياطية"
+
+msgid "Ayarla"
+msgstr "إعداد"
+
+msgid "Şimdi yedekle"
+msgstr "انسخ الآن"
+
+msgid "Doğrula"
+msgstr "تحقق"
+
+msgid "Yedekleri listele"
+msgstr "عرض النسخ"
+
+msgid "Geri yükleme"
+msgstr "الاستعادة"
+
+msgid "Dosya geri yükle"
+msgstr "استعادة ملف"
+
+msgid "Günlük zamanlama"
+msgstr "جدولة يومية"
+
+msgid "Güncelleme"
+msgstr "التحديث"
+
+msgid "Güncelle"
+msgstr "حدّث"
+
+msgid "Anlık görüntü"
+msgstr "لقطة النظام"
+
+msgid "Şimdi al"
+msgstr "التقط الآن"
+
+msgid "Seç ve geri dön"
+msgstr "اختر واستعد"
+
+msgid "Sonraki Debian sürümü"
+msgstr "إصدار دبيان التالي"
+
+msgid "Yükselt"
+msgstr "ترقية"
+
+msgid "Telefon"
+msgstr "الهاتف"
+
+msgid "Kare kodla bağla"
+msgstr "اتصال برمز QR"
+
+msgid "Uzaktan yardım"
+msgstr "المساعدة عن بُعد"
+
+msgid "Başlat"
+msgstr "ابدأ"
+
+msgid "Bağlantıyı kes"
+msgstr "قطع الاتصال"
+
+msgid "Android (isteğe bağlı)"
+msgstr "أندرويد (اختياري)"
+
+msgid "Kur"
+msgstr "تثبيت"
+
+msgid "Kaldır"
+msgstr "إزالة"
+
+msgid "Oyun modu"
+msgstr "وضع اللعب"
+
+msgid "Ölçüm"
+msgstr "القياس"
+
+msgid "Açılış ve bellek ölç"
+msgstr "قياس الإقلاع والذاكرة"
+
+msgid "Kare hızı ölç"
+msgstr "قياس معدل الإطارات"
+
+msgid "Dışa aktar"
+msgstr "تصدير"
+
+msgid "İçe aktar"
+msgstr "استيراد"
+
+msgid "Bu bilgisayarda"
+msgstr "على هذا الحاسوب"
+
+msgid "Yeni bilgisayarda"
+msgstr "على الحاسوب الجديد"
+
+msgid "Ağı kes"
+msgstr "حظر الشبكة"
+
+msgid "Dosyayı kes"
+msgstr "حظر الملفات"
+
+msgid "Aygıtı kes"
+msgstr "حظر الأجهزة"
+
+msgid "Sesi kes"
+msgstr "حظر الصوت"
+
+msgid "Sıfırla"
+msgstr "إعادة ضبط"
+
+msgid "Şu an"
+msgstr "الآن"
+
+msgid "Mikrofon"
+msgstr "الميكروفون"
+
+msgid "Sessize al"
+msgstr "كتم"
+
+msgid "Engelle"
+msgstr "حظر"
+
+msgid "İzin ver"
+msgstr "سماح"
+
+msgid "Güvenlik duvarı"
+msgstr "جدار الحماية"
+
+msgid "Program mağazası"
+msgstr "متجر البرامج"
+
+msgid "Sürücü kurucu"
+msgstr "مثبت التعريفات"
+
+msgid "Yazıcı"
+msgstr "الطابعة"
+
+msgid "Temizlik"
+msgstr "تنظيف"
+
+msgid "Virüs tarama"
+msgstr "فحص الفيروسات"
+
+msgid "Şifre kasası"
+msgstr "خزنة كلمات المرور"
+
+msgid "Duvar kâğıdı"
+msgstr "خلفية الشاشة"
+
+msgid "Erişilebilirlik"
+msgstr "إمكانية الوصول"
+
+msgid "Kişisel dosyalar ve parolalar bu dosyaya girmez; onlar için Yedek kullan."
+msgstr "لا تتضمن الملفات الشخصية وكلمات المرور؛ استخدم النسخ الاحتياطي لها."
+
+msgid "Aktarım dosyası"
+msgstr "ملف النقل"
+
+msgid "Ayarların üzerine yazılacak. Devam?"
+msgstr "ستُستبدل إعداداتك. هل تتابع؟"
+
+msgid "Web uygulaması oluştur"
+msgstr "إنشاء تطبيق ويب"
+
+msgid "Windows'taki kullanıcı klasörünü seç"
+msgstr "اختر مجلد مستخدم ويندوز"
+
+msgid "İptal edildi."
+msgstr "أُلغي."
+
+msgid "Sorun var"
+msgstr "توجد مشكلة"
+
+msgid "Yazı bulunamadı."
+msgstr "لم يُعثر على نص."
+
+msgid "Gönderilecek dosya"
+msgstr "الملف المراد إرساله"
+
+msgid "Telefonla okut (aynı Wi-Fi). Kapatınca paylaşım biter."
+msgstr "امسح بالهاتف (الشبكة نفسها). الإغلاق ينهي المشاركة."
+
+msgid "Güncellemelerden önce otomatik yedek açılsın mı?\nHayır: kapatılır."
+msgstr "هل يُنسخ احتياطياً قبل التحديثات؟\nلا: يُعطَّل."
+
+msgid "Ad yaz ve https:// ile başlayan geçerli bir adres gir."
+msgstr "أدخل اسماً وعنواناً صحيحاً يبدأ بـ https://"
+
+msgid "Klasör bulunamadı."
+msgstr "المجلد غير موجود."
+
+msgid "Güvenlik duvarı portu açılamadı; paylaşım yapılmadı."
+msgstr "تعذر فتح المنفذ؛ لم تتم المشاركة."
+
+msgid "Triloth Özelleştirme"
+msgstr "تخصيص Triloth"
+
+msgid "Tamam. Tüm değişiklikler için oturum yeniden açılmalı.\nŞimdi kapatılsın mı?"
+msgstr "تم. يلزم تسجيل الدخول من جديد.\nتسجيل الخروج الآن؟"
+
+msgid "Görünüm Triloth varsayılanına dönecek. Mevcut ayarlar yedeklenir. Devam?"
+msgstr "سيعود المظهر للافتراضي مع حفظ إعداداتك. هل تتابع؟"
+
+msgid "Yalnızca güvendiğin kişiden gelen ayarları yükle: kısayollar program çalıştırabilir.\nDevam?"
+msgstr "حمّل الإعدادات ممن تثق بهم فقط: الاختصارات قد تشغّل برامج.\nهل تتابع؟"
+
+msgid "Henüz yedek yok."
+msgstr "لا توجد نسخة بعد."
+
+msgid "Son değişiklikten önceki ayarlara dönülsün mü?"
+msgstr "استعادة الإعدادات السابقة للتغيير الأخير؟"
+
+msgid "Bağlantı ve Android"
+msgstr "الاتصال وأندرويد"
+
+msgid "Uygulamayı indir, sonra aynı Wi-Fi'da eşleştir"
+msgstr "ثبّت التطبيق ثم اقرن على الشبكة نفسها"
+
+msgid "Eşleştirmeye geç"
+msgstr "إلى الاقتران"
+
+msgid "Waydroid 4 GB bellekte ağır çalışır; NVIDIA kartlarda ve VirtualBox'ta çalışmayabilir. Google Play gelmez. Kurulsun mu?"
+msgstr "Waydroid بطيء بذاكرة 4 غ.ب وقد لا يعمل مع NVIDIA أو VirtualBox. دون Google Play. هل يُثبَّت؟"
+
+msgid "Port açılamadı."
+msgstr "تعذر فتح المنفذ."
+
+msgid "Kurulumdan önce önemli dosyalarını yedekle"
+msgstr "انسخ ملفاتك المهمة قبل التثبيت"
+
+msgid "Anlık görüntü seç"
+msgstr "اختر لقطة"
+
+msgid "Geri dön"
+msgstr "استعادة"
+
+msgid "Anlık görüntü yok."
+msgstr "لا توجد لقطات."
+
+msgid "Triloth Erişilebilirlik"
+msgstr "إمكانية الوصول في Triloth"
+
+msgid "Büyüteç: Windows tuşu ve + / - ile yakınlaştır."
+msgstr "المكبّر: مفتاح ويندوز مع + / - للتكبير."
+
+msgid "Ekran okuyucu"
+msgstr "قارئ الشاشة"
+
+msgid "Çok büyük"
+msgstr "كبير جداً"
+
+msgid "Yüksek kontrast"
+msgstr "تباين عالٍ"
+
+msgid "Önceki renkler"
+msgstr "الألوان السابقة"
+
+msgid "Yazı boyutu ayarlandı. Açık programları yeniden başlat."
+msgstr "ضُبط حجم الخط. أعد تشغيل البرامج."
+
+msgid "Mikrofon sessize alındı. Bazı programlar sesi yeniden açabilir."
+msgstr "كُتم الميكروفون. قد تعيد بعض البرامج تشغيله."
+
+msgid "Mikrofon açıldı."
+msgstr "الميكروفون يعمل."
+
+msgid "Depodan (apt) kurulan programlar tek tek kısıtlanamaz."
+msgstr "لا يمكن تقييد برامج apt كلاً على حدة."
+
+msgid "Yetki verilmedi."
+msgstr "لم يُمنح الإذن."
+
+msgid "Kamera engellendi."
+msgstr "حُظرت الكاميرا."
+
+msgid "Kamera açıldı."
+msgstr "فُعّلت الكاميرا."
+
+msgid "Portlar açıldı."
+msgstr "فُتحت المنافذ."
+
+msgid "Portlar kapatıldı."
+msgstr "أُغلقت المنافذ."
+
+msgid "Güvenlik güncellemelerini otomatik kur"
+msgstr "ثبّت تحديثات الأمان تلقائياً"
+
+msgid "Önceki düzene dön"
+msgstr "العودة للتخطيط السابق"
+
+msgid "Erişilebilirlik ayarları"
+msgstr "إعدادات الوصول"
+
+msgid "Triloth Görünüm 4.2"
+msgstr "مظهر Triloth 4.2"
+
+msgid "Birkaç adımda sana göre ayarlayalım."
+msgstr "لنضبط النظام لك في خطوات قليلة."
+
+msgid "Windows tuşu: başlat menüsü\nWindows + W: genel bakış\nWindows + V: pano geçmişi\nTriloth Merkezi: arama kutusuna ne istediğini yaz\nSorun olursa: Güvenlik > Sistem sağlığı\nYapay zekâ sen açana kadar kapalı"
+msgstr "مفتاح ويندوز: قائمة ابدأ\nWindows + W: نظرة عامة\nWindows + V: سجل الحافظة\nمركز Triloth: اكتب ما تريد\nللمشاكل: الأمان > صحة النظام\nالذكاء الاصطناعي متوقف حتى تفعّله"
+
+msgid "Flatpak uygulaması yok."
+msgstr "لا توجد تطبيقات Flatpak."
+
+msgid "Uygulandı; programı kapatıp aç."
+msgstr "طُبّق؛ أعد فتح البرنامج."
+
+msgid "ProtonUp-Qt kur"
+msgstr "ثبّت ProtonUp-Qt"
+
+msgid "Bu bilgisayar bu modu desteklemiyor."
+msgstr "هذا الحاسوب لا يدعم الوضع."
+
+msgid "Güç modu: "
+msgstr "وضع الطاقة: "
+
+msgid "Ortalama kare/sn: "
+msgstr "متوسط الإطارات: "
+
+msgid "Triloth Profilleri"
+msgstr "ملفات Triloth"
+
+msgid "Profiller istediğin zaman kurulur. Proton, Steam'in içinde gelir (Ayarlar > Uyumluluk)."
+msgstr "ثبّت الملفات متى شئت. يأتي Proton مع Steam (الإعدادات > التوافق)."
+
+msgid "Süre sınırı"
+msgstr "حد الوقت"
+
+msgid "Triloth Sağlık"
+msgstr "صحة Triloth"
+
+msgid "Yeniden denetle"
+msgstr "افحص مجدداً"
+
+msgid "Windows'tan Taşınma"
+msgstr "الانتقال من ويندوز"
+
+msgid "Windows kullanıcı klasörü"
+msgstr "مجلد مستخدم ويندوز"
+
+msgid "Önce Dolphin'de Windows diskini aç, sonra kullanıcı klasörünü seç."
+msgstr "افتح قرص ويندوز في Dolphin ثم اختر مجلد المستخدم."
+
+msgid "Wi-Fi ağlarını al"
+msgstr "استيراد شبكات Wi-Fi"
+
+msgid "Wi-Fi XML klasörü"
+msgstr "مجلد ملفات XML للشبكات"
+
+msgid "Windows'ta yönetici komut satırında şunu çalıştır (klasör önceden olmalı):\nnetsh wlan export profile key=clear folder=C:\\wifi\nBu dosyalarda parolalar açık yazılıdır; sonra sil."
+msgstr "نفّذ في ويندوز كمسؤول (يجب أن يوجد المجلد):\nnetsh wlan export profile key=clear folder=C:\\wifi\nتحوي الملفات كلمات مرور مكشوفة؛ احذفها بعدها."
+
+msgid "Önce klasörü seç."
+msgstr "اختر المجلد أولاً."
+
+msgid "Bir şey seçilmedi."
+msgstr "لم يُحدد شيء."
+
+msgid "Triloth Türkiye"
+msgstr "Triloth تركيا"
+
+msgid "E-imza sürücüleri (AKİS dahil) Triloth ile dağıtılmaz; sertifika sağlayıcından indir."
+msgstr "تعريفات التوقيع الإلكتروني (ومنها AKİS) غير مرفقة؛ نزّلها من مزوّد الشهادة."
+
+msgid "UYAP ve Java"
+msgstr "UYAP وجافا"
+
+msgid "Siteleri dene"
+msgstr "جرّب المواقع"
+
+msgid "Okuyucu ve kartı denetle"
+msgstr "افحص القارئ والبطاقة"
+
+msgid "Kamu SM sitesi"
+msgstr "موقع Kamu SM"
+
+msgid "İndirdiğim sürücüyü kur"
+msgstr "ثبّت التعريف المنزَّل"
+
+msgid "UYAP sitesi"
+msgstr "موقع UYAP"
+
+msgid "İndirdiğim programı kur"
+msgstr "ثبّت البرنامج المنزَّل"
+
+msgid "Türkçe Q"
+msgstr "تركية Q"
+
+msgid "Türkçe F"
+msgstr "تركية F"
+
+msgid "Çevrimdışı yardım"
+msgstr "مساعدة دون اتصال"
+
+msgid "E-imza paketi (.deb)"
+msgstr "حزمة التوقيع (.deb)"
+
+msgid "UYAP Editör (.deb veya .jar)"
+msgstr "محرر UYAP (.deb أو .jar)"
+
+msgid "Klavye ayarlandı. Değişmezse oturumu kapatıp aç."
+msgstr "ضُبطت لوحة المفاتيح. إن لم تتغير أعد تسجيل الدخول."
+
+msgid "Yalnızca .deb veya .jar dosyası desteklenir."
+msgstr "تُدعم ملفات .deb أو .jar فقط."
+
+msgid "Yalıtılmış çalıştır"
+msgstr "تشغيل معزول"
+
+msgid "Bottles kur"
+msgstr "ثبّت Bottles"
+
+msgid "Parola, zamanlanmış yedek için yalnızca senin okuyabileceğin bir dosyada saklanır."
+msgstr "تُحفظ كلمة المرور للنسخ المجدول في ملف لا يقرؤه غيرك."
+
+msgid "Depo: /media/disk/yedek, sftp:ad@nas:/yedek ya da rclone:bulut:yedek"
+msgstr "المستودع: ‎/media/disk/backup أو sftp:name@nas:/backup أو rclone:cloud:backup"
+
+msgid "Geri yüklenecek dosya ya da klasörün tam yolu"
+msgstr "المسار الكامل للملف أو المجلد"
+
+msgid "İşlem başarısız."
+msgstr "فشلت العملية."
+
+msgid "Yedek parolası (kaybedersen yedek açılamaz)"
+msgstr "كلمة مرور النسخة (دونها لا تُفتح)"
+
+msgid "Kaydedildi. Parolayı ayrıca bir yere yaz."
+msgstr "حُفظ. دوّن كلمة المرور في مكان آخر."
+
+msgid "Önce depoyu ayarla."
+msgstr "أعدّ المستودع أولاً."
+
+msgid "Triloth Yapay Zekâ"
+msgstr "ذكاء Triloth"
+
+msgid "Yazdığın her şey internete, duck.ai hizmetine gider. Parola ve kişisel bilgi yazma. Açılsın mı?"
+msgstr "كل ما تكتبه يذهب إلى الإنترنت (duck.ai). لا تكتب كلمات مرور أو بيانات شخصية. هل يُفتح؟"
+
+msgid "Yerel yapay zekâyı aç"
+msgstr "افتح الذكاء المحلي"
+
+msgid "İnternet yapay zekâsını aç"
+msgstr "افتح ذكاء الإنترنت"
+
+msgid "Triloth, yapay zekâ yanıtındaki hiçbir komutu kendisi çalıştırmaz."
+msgstr "لا ينفّذ Triloth أوامر من ردود الذكاء الاصطناعي."
+
+msgid "Bellek 6 GB'tan az: yerel model çok yavaş olabilir ya da sistem donabilir. Devam?"
+msgstr "الذاكرة أقل من 6 غ.ب: قد يكون النموذج بطيئاً جداً أو يتجمد النظام. هل تتابع؟"

@@ -1,0 +1,29 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from pencere import Gtk, bilgi, terminal, goster, sor
+import subprocess
+HOME = os.path.expanduser("~")
+
+def cikti(*a):
+    return subprocess.run(a, capture_output=True, text=True).stdout or ""
+
+def izin(uyg):
+    m = cikti("flatpak", "info", "--show-permissions", uyg)
+    var = lambda k, v: any(s.startswith(k + "=") and v in s.split("=", 1)[1].split(";") for s in m.splitlines())
+    return "Ağ: %s | Dosya: %s | Aygıt/kamera: %s | Ses/mikrofon: %s" % tuple(
+        "var" if x else "yok" for x in (var("shared", "network"), "filesystems=" in m,
+                                        var("devices", "all"), var("sockets", "pulseaudio")))
+
+def degistir(uyg, *a):
+    r = subprocess.run(["flatpak", "override", "--user", *a, uyg])
+    bilgi("Uygulandı; programı kapatıp aç." if r.returncode == 0 else "Uygulanamadı.")
+
+bolum = [("%s\n%s" % (u, izin(u)), [(ad, lambda u=u, a=a: degistir(u, *a)) for ad, a in (
+    ("Ağı kes", ["--unshare=network"]), ("Dosyayı kes", ["--nofilesystem=home", "--nofilesystem=host"]),
+    ("Aygıtı kes", ["--nodevice=all"]), ("Sesi kes", ["--nosocket=pulseaudio"]), ("Sıfırla", ["--reset"]))])
+    for u in cikti("flatpak", "list", "--app", "--columns=application").split()]
+goster("Gizlilik karnesi", bolum or [("Flatpak uygulaması yok.", [])],
+       "apt ile kurulan programların ağ, dosya, kamera ve mikrofon erişimi tek tek kısıtlanamaz. "
+       "Sesi kesmek hoparlörü de kapatır. Portal ile verilen izinler bu listede görünmez.")

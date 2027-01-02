@@ -1,0 +1,44 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from pencere import Gtk, bilgi, terminal, goster, sor
+import subprocess
+HOME = os.path.expanduser("~")
+
+def telefon():
+    subprocess.run(["qrencode", "-s", "7", "-o", "/tmp/triloth-kde.png", "https://kdeconnect.kde.org/download.html"])
+    d = Gtk.Dialog(title="Uygulamayı indir, sonra aynı Wi-Fi'da eşleştir")
+    d.add_button("Eşleştirmeye geç", Gtk.ResponseType.OK)
+    d.get_content_area().add(Gtk.Image.new_from_file("/tmp/triloth-kde.png"))
+    d.show_all()
+    if d.run() == Gtk.ResponseType.OK:
+        subprocess.Popen(["kdeconnect-app"])
+    d.destroy()
+
+uzak = []
+def yardim():
+    if uzak or not bilgi("30 dakika boyunca yerel ağdan ekranına bağlanılabilir; her bağlantı onayını ister. Başlatılsın mı?", True):
+        return
+    kapi = subprocess.Popen(["pkexec", "/usr/sbin/triloth-yetkili", "uzak"], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, text=True)
+    if kapi.stdout.readline().strip() != "ACIK":
+        return bilgi("Port açılamadı.")
+    uzak[:] = [kapi, subprocess.Popen(["timeout", "1800", "krfb"])]
+
+def kes():
+    if uzak:
+        uzak[0].stdin.close()
+        uzak[1].terminate()
+        uzak.clear()
+
+def android():
+    if bilgi("Waydroid 4 GB bellekte ağır çalışır; NVIDIA kartlarda ve VirtualBox'ta çalışmayabilir. Google Play gelmez. Kurulsun mu?", True):
+        terminal("sudo apt-get update && sudo apt-get install -t trixie-backports waydroid && sudo waydroid init")
+
+goster("Bağlantı ve Android", [
+    ("Telefon", [("Kare kodla bağla", telefon)]),
+    ("Uzaktan yardım", [("Başlat", yardim), ("Bağlantıyı kes", kes)]),
+    ("Android (isteğe bağlı)", [("Kur", android), ("Kaldır", lambda: terminal("sudo apt-get purge waydroid"))])],
+    "iPhone: arka planda bağlantı, bildirim yansıtma ve SMS desteklenmez ya da kısıtlıdır.")
+kes()

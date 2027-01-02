@@ -1,0 +1,537 @@
+# Anadil konuşuru denetimi bekliyor
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Yeni"
+msgstr "Новое"
+
+msgid "Görünüm"
+msgstr "Внешний вид"
+
+msgid "Programlar"
+msgstr "Программы"
+
+msgid "Cihazlar"
+msgstr "Устройства"
+
+msgid "Geçiş"
+msgstr "Переход"
+
+msgid "Araçlar"
+msgstr "Инструменты"
+
+msgid "Aile"
+msgstr "Семья"
+
+msgid "Güvenlik"
+msgstr "Безопасность"
+
+msgid "Triloth Merkezi"
+msgstr "Центр Triloth"
+
+msgid "Triloth Yedek"
+msgstr "Резервные копии"
+
+msgid "Triloth Gizlilik"
+msgstr "Конфиденциальность"
+
+msgid "Şifreli yedek"
+msgstr "Шифрованная копия"
+
+msgid "Güncelleme ve geri dönüş"
+msgstr "Обновление и откат"
+
+msgid "Gizlilik karnesi"
+msgstr "Отчёт о приватности"
+
+msgid "Telefon, uzak yardım, Android"
+msgstr "Телефон, помощь, Android"
+
+msgid "Performans ve oyun"
+msgstr "Производительность и игры"
+
+msgid "Yeni bilgisayara aktar"
+msgstr "Перенос на новый компьютер"
+
+msgid "Ara: yazıcı, sürücü, yedek…"
+msgstr "Поиск: принтер, драйвер, копия…"
+
+msgid "Sonuç yok."
+msgstr "Ничего не найдено."
+
+msgid "Aç"
+msgstr "Включить"
+
+msgid "Kapat"
+msgstr "Выключить"
+
+msgid "Tamam"
+msgstr "ОК"
+
+msgid "Seç"
+msgstr "Выбрать"
+
+msgid "İptal"
+msgstr "Отмена"
+
+msgid "Geri"
+msgstr "Назад"
+
+msgid "İleri"
+msgstr "Далее"
+
+msgid "Uygula"
+msgstr "Применить"
+
+msgid "Depo"
+msgstr "Хранилище"
+
+msgid "Yedek"
+msgstr "Копия"
+
+msgid "Ayarla"
+msgstr "Настроить"
+
+msgid "Şimdi yedekle"
+msgstr "Создать копию"
+
+msgid "Doğrula"
+msgstr "Проверить"
+
+msgid "Yedekleri listele"
+msgstr "Список копий"
+
+msgid "Geri yükleme"
+msgstr "Восстановление"
+
+msgid "Dosya geri yükle"
+msgstr "Восстановить файл"
+
+msgid "Günlük zamanlama"
+msgstr "Ежедневно"
+
+msgid "Güncelleme"
+msgstr "Обновление"
+
+msgid "Güncelle"
+msgstr "Обновить"
+
+msgid "Anlık görüntü"
+msgstr "Снимок"
+
+msgid "Şimdi al"
+msgstr "Создать"
+
+msgid "Seç ve geri dön"
+msgstr "Выбрать и откатить"
+
+msgid "Sonraki Debian sürümü"
+msgstr "Следующий Debian"
+
+msgid "Yükselt"
+msgstr "Обновить версию"
+
+msgid "Telefon"
+msgstr "Телефон"
+
+msgid "Kare kodla bağla"
+msgstr "Подключить по QR"
+
+msgid "Uzaktan yardım"
+msgstr "Удалённая помощь"
+
+msgid "Başlat"
+msgstr "Начать"
+
+msgid "Bağlantıyı kes"
+msgstr "Отключить"
+
+msgid "Android (isteğe bağlı)"
+msgstr "Android (по желанию)"
+
+msgid "Kur"
+msgstr "Установить"
+
+msgid "Kaldır"
+msgstr "Удалить"
+
+msgid "Oyun modu"
+msgstr "Игровой режим"
+
+msgid "Ölçüm"
+msgstr "Измерения"
+
+msgid "Açılış ve bellek ölç"
+msgstr "Замер запуска и памяти"
+
+msgid "Kare hızı ölç"
+msgstr "Замер FPS"
+
+msgid "Dışa aktar"
+msgstr "Экспорт"
+
+msgid "İçe aktar"
+msgstr "Импорт"
+
+msgid "Bu bilgisayarda"
+msgstr "На этом компьютере"
+
+msgid "Yeni bilgisayarda"
+msgstr "На новом компьютере"
+
+msgid "Ağı kes"
+msgstr "Запретить сеть"
+
+msgid "Dosyayı kes"
+msgstr "Запретить файлы"
+
+msgid "Aygıtı kes"
+msgstr "Запретить устройства"
+
+msgid "Sesi kes"
+msgstr "Запретить звук"
+
+msgid "Sıfırla"
+msgstr "Сбросить"
+
+msgid "Şu an"
+msgstr "Сейчас"
+
+msgid "Mikrofon"
+msgstr "Микрофон"
+
+msgid "Sessize al"
+msgstr "Выключить звук"
+
+msgid "Engelle"
+msgstr "Заблокировать"
+
+msgid "İzin ver"
+msgstr "Разрешить"
+
+msgid "Güvenlik duvarı"
+msgstr "Брандмауэр"
+
+msgid "Program mağazası"
+msgstr "Магазин программ"
+
+msgid "Sürücü kurucu"
+msgstr "Установка драйверов"
+
+msgid "Yazıcı"
+msgstr "Принтер"
+
+msgid "Temizlik"
+msgstr "Очистка"
+
+msgid "Virüs tarama"
+msgstr "Проверка на вирусы"
+
+msgid "Şifre kasası"
+msgstr "Хранилище паролей"
+
+msgid "Duvar kâğıdı"
+msgstr "Обои"
+
+msgid "Erişilebilirlik"
+msgstr "Спец. возможности"
+
+msgid "Kişisel dosyalar ve parolalar bu dosyaya girmez; onlar için Yedek kullan."
+msgstr "Личные файлы и пароли не входят; используйте резервную копию."
+
+msgid "Aktarım dosyası"
+msgstr "Файл переноса"
+
+msgid "Ayarların üzerine yazılacak. Devam?"
+msgstr "Настройки будут перезаписаны. Продолжить?"
+
+msgid "Web uygulaması oluştur"
+msgstr "Создать веб-приложение"
+
+msgid "Windows'taki kullanıcı klasörünü seç"
+msgstr "Выберите папку пользователя Windows"
+
+msgid "İptal edildi."
+msgstr "Отменено."
+
+msgid "Sorun var"
+msgstr "Есть проблема"
+
+msgid "Yazı bulunamadı."
+msgstr "Текст не найден."
+
+msgid "Gönderilecek dosya"
+msgstr "Файл для отправки"
+
+msgid "Telefonla okut (aynı Wi-Fi). Kapatınca paylaşım biter."
+msgstr "Отсканируйте телефоном (та же сеть). Закрытие прекращает доступ."
+
+msgid "Güncellemelerden önce otomatik yedek açılsın mı?\nHayır: kapatılır."
+msgstr "Делать копию перед обновлениями?\nНет: отключить."
+
+msgid "Ad yaz ve https:// ile başlayan geçerli bir adres gir."
+msgstr "Введите имя и адрес, начинающийся с https://"
+
+msgid "Klasör bulunamadı."
+msgstr "Папка не найдена."
+
+msgid "Güvenlik duvarı portu açılamadı; paylaşım yapılmadı."
+msgstr "Порт не открыт; ничего не передано."
+
+msgid "Triloth Özelleştirme"
+msgstr "Персонализация Triloth"
+
+msgid "Tamam. Tüm değişiklikler için oturum yeniden açılmalı.\nŞimdi kapatılsın mı?"
+msgstr "Готово. Нужно войти заново.\nВыйти сейчас?"
+
+msgid "Görünüm Triloth varsayılanına dönecek. Mevcut ayarlar yedeklenir. Devam?"
+msgstr "Вид вернётся к стандартному, настройки сохранятся. Продолжить?"
+
+msgid "Yalnızca güvendiğin kişiden gelen ayarları yükle: kısayollar program çalıştırabilir.\nDevam?"
+msgstr "Загружайте настройки только от доверенных людей: ярлыки запускают программы.\nПродолжить?"
+
+msgid "Henüz yedek yok."
+msgstr "Копий пока нет."
+
+msgid "Son değişiklikten önceki ayarlara dönülsün mü?"
+msgstr "Вернуть настройки до последнего изменения?"
+
+msgid "Bağlantı ve Android"
+msgstr "Связь и Android"
+
+msgid "Uygulamayı indir, sonra aynı Wi-Fi'da eşleştir"
+msgstr "Установите приложение и свяжите в одной сети"
+
+msgid "Eşleştirmeye geç"
+msgstr "К сопряжению"
+
+msgid "Waydroid 4 GB bellekte ağır çalışır; NVIDIA kartlarda ve VirtualBox'ta çalışmayabilir. Google Play gelmez. Kurulsun mu?"
+msgstr "Waydroid медленный при 4 ГБ и может не работать с NVIDIA и VirtualBox. Без Google Play. Установить?"
+
+msgid "Port açılamadı."
+msgstr "Не удалось открыть порт."
+
+msgid "Kurulumdan önce önemli dosyalarını yedekle"
+msgstr "Перед установкой сохраните важные файлы"
+
+msgid "Anlık görüntü seç"
+msgstr "Выберите снимок"
+
+msgid "Geri dön"
+msgstr "Откатить"
+
+msgid "Anlık görüntü yok."
+msgstr "Снимков нет."
+
+msgid "Triloth Erişilebilirlik"
+msgstr "Спец. возможности Triloth"
+
+msgid "Büyüteç: Windows tuşu ve + / - ile yakınlaştır."
+msgstr "Лупа: клавиша Windows и + / -."
+
+msgid "Ekran okuyucu"
+msgstr "Экранный диктор"
+
+msgid "Çok büyük"
+msgstr "Очень крупный"
+
+msgid "Yüksek kontrast"
+msgstr "Высокий контраст"
+
+msgid "Önceki renkler"
+msgstr "Прежние цвета"
+
+msgid "Yazı boyutu ayarlandı. Açık programları yeniden başlat."
+msgstr "Размер шрифта изменён. Перезапустите программы."
+
+msgid "Mikrofon sessize alındı. Bazı programlar sesi yeniden açabilir."
+msgstr "Микрофон выключен. Некоторые программы могут включить его."
+
+msgid "Mikrofon açıldı."
+msgstr "Микрофон включён."
+
+msgid "Depodan (apt) kurulan programlar tek tek kısıtlanamaz."
+msgstr "Программы из apt нельзя ограничить по отдельности."
+
+msgid "Yetki verilmedi."
+msgstr "Разрешение не получено."
+
+msgid "Kamera engellendi."
+msgstr "Камера заблокирована."
+
+msgid "Kamera açıldı."
+msgstr "Камера включена."
+
+msgid "Portlar açıldı."
+msgstr "Порты открыты."
+
+msgid "Portlar kapatıldı."
+msgstr "Порты закрыты."
+
+msgid "Güvenlik güncellemelerini otomatik kur"
+msgstr "Ставить обновления безопасности автоматически"
+
+msgid "Önceki düzene dön"
+msgstr "Вернуть прежний макет"
+
+msgid "Erişilebilirlik ayarları"
+msgstr "Настройки доступности"
+
+msgid "Triloth Görünüm 4.2"
+msgstr "Вид Triloth 4.2"
+
+msgid "Birkaç adımda sana göre ayarlayalım."
+msgstr "Настроим всё за несколько шагов."
+
+msgid "Windows tuşu: başlat menüsü\nWindows + W: genel bakış\nWindows + V: pano geçmişi\nTriloth Merkezi: arama kutusuna ne istediğini yaz\nSorun olursa: Güvenlik > Sistem sağlığı\nYapay zekâ sen açana kadar kapalı"
+msgstr "Клавиша Windows: меню\nWindows + W: обзор\nWindows + V: буфер обмена\nЦентр Triloth: введите, что нужно\nПроблемы: Безопасность > Состояние\nИИ выключен, пока вы не включите"
+
+msgid "Flatpak uygulaması yok."
+msgstr "Нет приложений Flatpak."
+
+msgid "Uygulandı; programı kapatıp aç."
+msgstr "Применено; перезапустите программу."
+
+msgid "ProtonUp-Qt kur"
+msgstr "Установить ProtonUp-Qt"
+
+msgid "Bu bilgisayar bu modu desteklemiyor."
+msgstr "Компьютер не поддерживает этот режим."
+
+msgid "Güç modu: "
+msgstr "Режим питания: "
+
+msgid "Ortalama kare/sn: "
+msgstr "Средний FPS: "
+
+msgid "Triloth Profilleri"
+msgstr "Профили Triloth"
+
+msgid "Profiller istediğin zaman kurulur. Proton, Steam'in içinde gelir (Ayarlar > Uyumluluk)."
+msgstr "Профили ставятся в любое время. Proton входит в Steam (Настройки > Совместимость)."
+
+msgid "Süre sınırı"
+msgstr "Лимит времени"
+
+msgid "Triloth Sağlık"
+msgstr "Состояние Triloth"
+
+msgid "Yeniden denetle"
+msgstr "Проверить снова"
+
+msgid "Windows'tan Taşınma"
+msgstr "Переход с Windows"
+
+msgid "Windows kullanıcı klasörü"
+msgstr "Папка пользователя Windows"
+
+msgid "Önce Dolphin'de Windows diskini aç, sonra kullanıcı klasörünü seç."
+msgstr "Откройте диск Windows в Dolphin и выберите папку."
+
+msgid "Wi-Fi ağlarını al"
+msgstr "Импорт сетей Wi-Fi"
+
+msgid "Wi-Fi XML klasörü"
+msgstr "Папка XML Wi-Fi"
+
+msgid "Windows'ta yönetici komut satırında şunu çalıştır (klasör önceden olmalı):\nnetsh wlan export profile key=clear folder=C:\\wifi\nBu dosyalarda parolalar açık yazılıdır; sonra sil."
+msgstr "Выполните в Windows от администратора (папка должна существовать):\nnetsh wlan export profile key=clear folder=C:\\wifi\nПароли в файлах открыты; затем удалите их."
+
+msgid "Önce klasörü seç."
+msgstr "Сначала выберите папку."
+
+msgid "Bir şey seçilmedi."
+msgstr "Ничего не выбрано."
+
+msgid "Triloth Türkiye"
+msgstr "Triloth Турция"
+
+msgid "E-imza sürücüleri (AKİS dahil) Triloth ile dağıtılmaz; sertifika sağlayıcından indir."
+msgstr "Драйверы э-подписи (вкл. AKİS) не входят; скачайте у поставщика."
+
+msgid "UYAP ve Java"
+msgstr "UYAP и Java"
+
+msgid "Siteleri dene"
+msgstr "Проверить сайты"
+
+msgid "Okuyucu ve kartı denetle"
+msgstr "Проверить считыватель и карту"
+
+msgid "Kamu SM sitesi"
+msgstr "Сайт Kamu SM"
+
+msgid "İndirdiğim sürücüyü kur"
+msgstr "Установить скачанный драйвер"
+
+msgid "UYAP sitesi"
+msgstr "Сайт UYAP"
+
+msgid "İndirdiğim programı kur"
+msgstr "Установить скачанную программу"
+
+msgid "Türkçe Q"
+msgstr "Турецкая Q"
+
+msgid "Türkçe F"
+msgstr "Турецкая F"
+
+msgid "Çevrimdışı yardım"
+msgstr "Справка офлайн"
+
+msgid "E-imza paketi (.deb)"
+msgstr "Пакет э-подписи (.deb)"
+
+msgid "UYAP Editör (.deb veya .jar)"
+msgstr "Редактор UYAP (.deb или .jar)"
+
+msgid "Klavye ayarlandı. Değişmezse oturumu kapatıp aç."
+msgstr "Клавиатура настроена. Если нет, войдите заново."
+
+msgid "Yalnızca .deb veya .jar dosyası desteklenir."
+msgstr "Поддерживаются только .deb и .jar."
+
+msgid "Yalıtılmış çalıştır"
+msgstr "Запустить изолированно"
+
+msgid "Bottles kur"
+msgstr "Установить Bottles"
+
+msgid "Parola, zamanlanmış yedek için yalnızca senin okuyabileceğin bir dosyada saklanır."
+msgstr "Пароль для расписания хранится в файле, доступном только вам."
+
+msgid "Depo: /media/disk/yedek, sftp:ad@nas:/yedek ya da rclone:bulut:yedek"
+msgstr "Хранилище: /media/disk/backup, sftp:имя@nas:/backup или rclone:cloud:backup"
+
+msgid "Geri yüklenecek dosya ya da klasörün tam yolu"
+msgstr "Полный путь к файлу или папке"
+
+msgid "İşlem başarısız."
+msgstr "Операция не удалась."
+
+msgid "Yedek parolası (kaybedersen yedek açılamaz)"
+msgstr "Пароль копии (без него её не открыть)"
+
+msgid "Kaydedildi. Parolayı ayrıca bir yere yaz."
+msgstr "Сохранено. Запишите пароль отдельно."
+
+msgid "Önce depoyu ayarla."
+msgstr "Сначала настройте хранилище."
+
+msgid "Triloth Yapay Zekâ"
+msgstr "ИИ Triloth"
+
+msgid "Yazdığın her şey internete, duck.ai hizmetine gider. Parola ve kişisel bilgi yazma. Açılsın mı?"
+msgstr "Всё введённое уходит в интернет (duck.ai). Не вводите пароли и личные данные. Открыть?"
+
+msgid "Yerel yapay zekâyı aç"
+msgstr "Открыть локальный ИИ"
+
+msgid "İnternet yapay zekâsını aç"
+msgstr "Открыть ИИ в интернете"
+
+msgid "Triloth, yapay zekâ yanıtındaki hiçbir komutu kendisi çalıştırmaz."
+msgstr "Triloth сам не выполняет команды из ответов ИИ."
+
+msgid "Bellek 6 GB'tan az: yerel model çok yavaş olabilir ya da sistem donabilir. Devam?"
+msgstr "Меньше 6 ГБ памяти: модель может тормозить или подвесить систему. Продолжить?"

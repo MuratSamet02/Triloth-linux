@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, "/usr/lib/triloth")
+import ortak
+from pencere import Gtk, bilgi, terminal, goster, sor
+import subprocess
+HOME = os.path.expanduser("~")
+import aktar
+DOSYA = HOME + "/triloth-aktarim.tar.gz"
+
+def disa():
+    c = lambda *a: (subprocess.run(a, capture_output=True, text=True).stdout or "").split()
+    aktar.disa(DOSYA, HOME, c("apt-mark", "showmanual"), c("flatpak", "list", "--app", "--columns=application"))
+    bilgi("Hazır: %s" % DOSYA)
+
+def ice():
+    d = Gtk.FileChooserDialog(title="Aktarım dosyası")
+    d.add_button("Seç", Gtk.ResponseType.OK)
+    yol = d.get_filename() if d.run() == Gtk.ResponseType.OK else None
+    d.destroy()
+    if not yol or not bilgi("Ayarların üzerine yazılacak. Devam?", True):
+        return
+    apt, flat = aktar.ice(yol, HOME)
+    terminal("for p in %s; do apt-cache show $p >/dev/null 2>&1 && echo $p; done | xargs -r -o sudo apt-get install; "
+             "for f in %s; do flatpak install -y flathub $f; done" % (" ".join(apt), " ".join(flat)))
+
+goster("Yeni bilgisayara aktar", [("Bu bilgisayarda", [("Dışa aktar", disa)]), ("Yeni bilgisayarda", [("İçe aktar", ice)])],
+       "Kişisel dosyalar ve parolalar bu dosyaya girmez; onlar için Yedek kullan.")
