@@ -40,7 +40,10 @@ test -f /home/onceki
 
 def calistir(ad, betik, args):
     log = "cikti/kurulum-%s.log" % ad
-    ic = ("#!/bin/bash\nexec >/dev/ttyS0 2>&1\nif bash -c \"$(echo %s | base64 -d)\"; then echo SONUC TAMAM; else echo SONUC HATA; fi\nsystemctl poweroff\n"
+    # seri konsoldaki getty açık dosyayı koparır (vhangup): durdur, çıktıyı sonda yaz
+    ic = ("#!/bin/bash\nsystemctl mask --runtime --now serial-getty@ttyS0.service\n"
+          "if bash -c \"$(echo %s | base64 -d)\" >/tmp/adim.log 2>&1; then S=TAMAM; else S=HATA; fi\n"
+          "cat /tmp/adim.log >/dev/ttyS0\necho SONUC $S >/dev/ttyS0\nsystemctl poweroff\n"
           % base64.b64encode(betik.encode()).decode())
     unit = ("[Unit]\nAfter=multi-user.target\n[Service]\nType=simple\nExecStart=/bin/bash -c 'echo %s | base64 -d | bash'\n"
             % base64.b64encode(ic.encode()).decode())
@@ -50,7 +53,9 @@ def calistir(ad, betik, args):
            "-smbios", cred("systemd.extra-unit.triloth-kur.service", unit),
            "-smbios", cred("systemd.unit-dropin.multi-user.target", "[Unit]\nWants=triloth-kur.service\n")] + args
     subprocess.run(cmd, timeout=3600, check=True)
-    if "SONUC TAMAM" not in open(log, errors="ignore").read():
+    cikti = open(log, errors="ignore").read()
+    if "SONUC TAMAM" not in cikti:
+        print("\n".join(cikti.splitlines()[-80:]), flush=True)
         sys.exit("Kurulum testi başarısız: " + ad)
     print("TAMAM", ad, flush=True)
 
